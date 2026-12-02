@@ -5,12 +5,16 @@ import { validasi, susunEmail, buatLimiter } from '../../lib/pengajuan.ts';
 // Hanya endpoint ini yang dirender saat request; semua halaman lain statis.
 export const prerender = false;
 
+// Sama dengan bodySizeLimit adapter di astro.config.mjs (S-02).
 const MAKS_BODY = 10 * 1024;
 const izinkan = buatLimiter();
+// ponytail: plafon global di atas batas per IP. X-Forwarded-For bisa dipalsukan bila edge tidak menimpanya;
+// plafon ini membatasi email yang lolos dalam kasus itu. Naikkan bila pengajuan sah mulai tertolak.
+const izinkanGlobal = buatLimiter(30);
 
 const halaman = (status: number, judul: string, pesan: string) =>
   new Response(
-    `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${judul}</title></head><body style="font:18px/1.5 Georgia,serif;max-width:40rem;margin:4rem auto;padding:0 1rem"><h1>${judul}</h1><p>${pesan}</p><p><a href="/#ajukan">Kembali ke form</a></p></body></html>`,
+    `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${judul}</title><link rel="stylesheet" href="/galat.css"></head><body><h1>${judul}</h1><p>${pesan}</p><p><a href="/#ajukan">Kembali ke form</a></p></body></html>`,
     { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } },
   );
 
@@ -18,19 +22,23 @@ export const POST: APIRoute = async ({ request, clientAddress, redirect }) => {
   const tipe = (request.headers.get('content-type') ?? '').split(';')[0]?.trim().toLowerCase();
   if (tipe !== 'application/x-www-form-urlencoded') return halaman(415, 'Permintaan tidak didukung', 'Kirim lewat form di situs.');
   if (Number(request.headers.get('content-length') ?? 0) > MAKS_BODY) return halaman(413, 'Kiriman terlalu besar', 'Persingkat pesan Anda lalu kirim ulang.');
-  const teks = await request.text();
+  // Body chunked tanpa Content-Length: adapter berhenti membaca di bodySizeLimit lalu melempar galat.
+  let teks: string;
+  try { teks = await request.text(); } catch { return halaman(413, 'Kiriman terlalu besar', 'Persingkat pesan Anda lalu kirim ulang.'); }
   if (teks.length > MAKS_BODY) return halaman(413, 'Kiriman terlalu besar', 'Persingkat pesan Anda lalu kirim ulang.');
   const form = new URLSearchParams(teks);
 
   // Honeypot: bot mengisinya. Balas seolah sukses, jangan kirim email.
   if (form.get('botcheck')) return redirect('/terima-kasih/', 303);
 
-  let ip = 'tidak-diketahui';
-  try { ip = clientAddress; } catch { /* tanpa alamat klien */ }
-  if (!izinkan(ip)) return halaman(429, 'Terlalu banyak kiriman', 'Coba lagi beberapa menit lagi.');
-
+  // H-03: validasi dulu, baru hitung limiter. Kiriman tidak valid tidak mengirim email,
+  // jadi tidak boleh menghabiskan kuota pengunjung lain.
   const hasil = validasi(form);
   if (!hasil.ok) return halaman(400, 'Isian belum lengkap', hasil.galat);
+
+  let ip = 'tidak-diketahui';
+  try { ip = clientAddress; } catch { /* tanpa alamat klien */ }
+  if (!izinkan(ip) || !izinkanGlobal('semua')) return halaman(429, 'Terlalu banyak kiriman', 'Coba lagi beberapa menit lagi.');
 
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_TO } = process.env;
   if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS || !MAIL_TO) {

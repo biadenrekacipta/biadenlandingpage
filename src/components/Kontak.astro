@@ -12,5 +12,7 @@ const waLink = /^\d{8,15}$/.test(waDigits) ? `https://wa.me/${waDigits}` : null;
   {site.lokasi && <span>{site.lokasi}</span>}
 </address>
 <style>
-  .kontak { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-style: normal; font-size: 15px; }
+  .kontak { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); font-style: normal; font-size: 15px; }
+  /* H-14, EC-1.9: target sentuh minimal 44px. */
+  .kontak a { display: inline-flex; align-items: center; min-height: 44px; }
 </style>

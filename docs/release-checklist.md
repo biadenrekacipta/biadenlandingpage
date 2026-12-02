@@ -21,7 +21,9 @@ Isi tiap kotak dengan bukti (tangkapan layar, URL, tanggal, nama pelaksana). Kot
 ## 3. Form SMTP Hostinger (SEC-1, SEC-5)
 
 - [ ] Mailbox pengirim dibuat di hPanel; `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_TO` diisi di env hPanel oleh pemilik. Tidak ada kredensial di repo (gitleaks bersih).
-- [ ] Branch yang dipilih di hPanel memuat perubahan Node.js SSR (saat ini `rak-vhs`, bukan `main`); entry file `dist/server/entry.mjs`.
+- [ ] Branch di hPanel `main`, entry file `dist/server/entry.mjs`, versi Node memenuhi `engines` `astro` di `package-lock.json`.
+- [ ] Sebelum merge ke `main`: auto-deploy dibekukan atau cadangan `public_html` (termasuk folder OJS tiga jurnal) sudah dibuat dan diuji (audit H-02, paket P1/P2).
+- [ ] POST dengan `Origin` apex tanpa `Sec-Fetch-Site` membalas 400, bukan 403; edge menimpa `X-Forwarded-For` (docs/hosting-hostinger.md bagian 4).
 - [ ] Kirim satu submission uji dari domain produksi: email masuk ke `MAIL_TO`, Reply-To = email pengirim, dan URL akhir `/terima-kasih/`.
 - [ ] Kirim satu submission dengan `botcheck` terisi (curl): tidak ada email masuk.
 - [ ] `curl -I` produksi pada halaman, aset `/_astro/`, 404, dan `POST /api/kirim/` menampilkan CSP (`form-action 'self'`), nosniff, Referrer-Policy, `X-Frame-Options: DENY`.

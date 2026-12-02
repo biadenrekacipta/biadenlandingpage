@@ -13,6 +13,7 @@ Sumber: "Jawaban Tugas Klien - PT Biaden Reka Cipta.docx" (2 November 2026), dar
 | jurnal.json | `nama` tiga jurnal (singkatan + judul resmi) | A2, "Our Journals" |
 | jurnal.json | `bidang`, `ringkasan` | Narasi Focus & Scope (bagian B) |
 | jurnal.json | `issn: null` | B, "ISSN cetak/online": belum ada, menunggu terbitan pertama |
+| jurnal.json | `link` (`https://<jurnal>.biadenrekacipta.com/`), `unggulan: true` | Bukan dari dokumen (masih "…………"): subdomain OJS yang live, dicek 200 pada 2026-12-02 (audit H-01). Pemilik tinggal mengonfirmasi |
 | faq.json `review` | double-blind, min. 2 reviewer, tahapan, empat keputusan | Peer Review Process |
 | faq.json `jadwal` (baru) | 2x setahun, Juni dan Desember | Publication Frequency |
 | faq.json `issn` (baru) | ISSN belum ada | B, ISSN |
@@ -20,8 +21,9 @@ Sumber: "Jawaban Tugas Klien - PT Biaden Reka Cipta.docx" (2 November 2026), dar
 | syarat.json `jurnal` | tujuh butir | Manuscript Submission Process, Step 1-3; C5 |
 | faq.json `durasi` | bagian jurnal saja: tahapan sebelum terbit dan edisi Juni/Desember, tanpa angka hari | Publication Frequency; Peer Review Process |
 
-## Masih `[verify]`
-- jurnal.json: `sampul`, `sampulAlt`, `link` (alamat situs jurnal di dokumen masih "…………"; sampul "dapat dibuat setelah nama, volume/nomor, periode, desain disepakati"). `unggulan` tetap false.
+## Belum ada data
+Sejak commit `27f73c7` (2026-11-17) tidak ada penanda `[verify]` yang tayang atau tersisa di `src/content`; isian tanpa data dikosongkan dan bagiannya disembunyikan. Daftar di bawah adalah celah yang masih menunggu penerbit.
+- jurnal.json: `sampul`, `sampulAlt` (sampul "dapat dibuat setelah nama, volume/nomor, periode, desain disepakati"). `status: terbit` padahal belum ada terbitan (audit H-15, menunggu keputusan label).
 - faq.json: `biaya`, `isbn`; bagian buku di `alur`, `syarat`, `durasi`.
 - syarat.json `buku`.
 - site.json: `lokasi`, `sameAs`, SLA, `klaimAngka`. `profil` belum menyebut lokasi.
@@ -29,8 +31,8 @@ Sumber: "Jawaban Tugas Klien - PT Biaden Reka Cipta.docx" (2 November 2026), dar
 - kebijakan-privasi.astro: klausul hukum UU PDP (pengendali data, dasar hukum, lokasi pemrosesan, retensi, hak subjek data) menunggu tinjauan hukum.
 - Gambar: `src/assets/` belum ada. Logo penerbit/jurnal dan banner ada di Google Drive (tautan di docx); belum diunduh.
 
-## Kenapa section Alur tidak disembunyikan
-`alur.json` seluruhnya `[verify]`, tetapi `dist.test.mjs` mewajibkan `<section id="alur">` ada (FR-9, SEO-7, GEO-3) dan FR-15 memakai tahap 2 sebagai "langkah berikutnya" setelah form. Menyembunyikannya berarti melonggarkan tes (GR-8). Mengganti tahapnya dengan 7 langkah OJS juga tidak dilakukan: alur di situs ini adalah alur pengajuan lewat form penerbit, dan tidak ada sumber durasi/biaya per tahap. Perlu keputusan pemilik (pertanyaan 4).
+## Kenapa section Alur tidak disembunyikan (catatan lama, sebelum `27f73c7`)
+Waktu itu `alur.json` seluruhnya `[verify]`, tetapi `dist.test.mjs` mewajibkan `<section id="alur">` ada (FR-9, SEO-7, GEO-3) dan FR-15 memakai tahap 2 sebagai "langkah berikutnya" setelah form. Menyembunyikannya berarti melonggarkan tes (GR-8). Mengganti tahapnya dengan 7 langkah OJS juga tidak dilakukan: alur di situs ini adalah alur pengajuan lewat form penerbit, dan tidak ada sumber durasi/biaya per tahap. Perlu keputusan pemilik (pertanyaan 4).
 
 ## Kontradiksi dan catatan
 - Daftar bullet Focus & Scope menukar judul BEDSOCART dan BECONEX (bullet BEDSOCART berisi bisnis/ekonomi, bullet BECONEX berisi pendidikan/sosial). Dipakai: A2, "Our Journals", dan narasi Focus & Scope, yang konsisten satu sama lain.
@@ -41,7 +43,7 @@ Sumber: "Jawaban Tugas Klien - PT Biaden Reka Cipta.docx" (2 November 2026), dar
 ## Pertanyaan untuk pemilik
 1. Kontak resmi: dokumen menyebut biadenrekacipta@gmail.com dan 0859-3454-2215 sebagai kontak PT, tetapi menandai email Gmail "mungkin belum aman". Tetap dipakai di situs? Nomor itu WhatsApp atau telepon biasa?
 2. Lokasi penerbit: kota dan alamat lengkap (`site.lokasi`, juga dipakai JSON-LD `address`).
-3. Alamat situs ketiga jurnal (di dokumen masih "…………"). Ejaan final BITECHNOS atau BITECNOS (slug `biacipta-bitecnos`)?
+3. Alamat situs ketiga jurnal: kini diisi subdomain yang live (`bitechnos`, `bedsocart`, `beconex` `.biadenrekacipta.com`); mohon konfirmasi. Ejaan final BITECHNOS atau BITECNOS (slug `biacipta-bitecnos`)?
 4. Alur terbit di beranda: tahap apa saja (judul, deskripsi, penanggung jawab, output), durasi tiap tahap, dan biaya tiap tahap. Bila biaya tidak dipublikasikan, setuju ditulis "Dikonfirmasi tertulis sebelum kontrak" (BR-11)? Alurnya untuk buku, jurnal, atau keduanya?
 5. Biaya penerbitan buku dan artikel jurnal (APC), atau gratis?
 6. Lama proses: perkiraan hari/minggu untuk buku dan untuk artikel jurnal.

@@ -2,16 +2,18 @@
 
 Keputusan pemilik (2026-11-16): situs berjalan sebagai aplikasi Node.js di Hostinger (Astro adapter `@astrojs/node`, mode `standalone`). Halaman tetap diprerender statis; hanya endpoint form `POST /api/kirim/` yang dinamis dan mengirim email lewat mailbox Hostinger (SMTP). Web3Forms tidak dipakai lagi. Jalur lama (statis Apache + `.htaccess`, branch `deploy`, FTPS) usang; lihat bagian 7.
 
-Status: belum pernah di-deploy ke Hostinger. Kode dan header sudah terbukti lokal (`tests/server.test.mjs` menjalankan `dist/server/entry.mjs` sungguhan). Semua langkah di bawah dicoba pertama kali oleh pemilik.
+Status (2026-12-02): live sejak 2026-11-16 dari branch `main` dengan auto-deploy Git (commit `e0218f7`). Header produksi diverifikasi audit 2026-11-28. Uji form nyata dan rollback belum dilakukan.
+
+**Peringatan sebelum deploy berikutnya (audit H-02, paket P1/P2):** domain apex berbagi `public_html` dengan instalasi OJS tiga jurnal (`bitechnos`, `beconex_old`, `bedsocart_old`, symlink `beconex`, `bedsocart`). Belum terbukti deploy apex tidak menimpa folder itu. Bekukan auto-deploy `main` dan buat cadangan teruji dulu; perubahan disiapkan di branch, bukan di `main`.
 
 ## 1. Pengaturan aplikasi Node.js di hPanel
 
 | Kolom | Nilai |
 |---|---|
 | Sumber | Repositori GitHub `biadenrekacipta/biadenlandingpage` |
-| Branch | Branch yang berisi perubahan Node.js SSR ini. Saat ini `rak-vhs`, BUKAN `main` (`main` belum memuat adapter Node, endpoint, dan pembungkus header). Setelah `rak-vhs` di-merge ke `main`, ganti ke `main` |
+| Branch | `main` (auto-deploy aktif; lihat peringatan di atas) |
 | Framework | Astro (atau "Other" bila tidak ada) |
-| Versi Node.js | 22.x (sesuai `.node-version`) |
+| Versi Node.js | 22.x (sesuai `.node-version`). `astro` >= 7.4.7 butuh >= 22.23.4: pastikan versi di panel sebelum menaikkan `astro` |
 | Package manager | npm |
 | Perintah build | `npm run build` |
 | Direktori output | `dist` |
@@ -63,6 +65,10 @@ Yang harus tampil di produksi: CSP (`form-action 'self'`, tanpa domain pihak ket
 
 Periksa juga di browser (DevTools → Console) bahwa tidak ada pelanggaran CSP pada halaman, form, dan Umami.
 
+Cek proxy (syarat `security.allowedDomains`, audit H-03 / S-cloudflare Z-26): Astro memakai nilai pertama `X-Forwarded-For` sebagai IP klien bila `Host` cocok dengan apex atau `www`. Aman hanya bila edge Hostinger menimpa header itu, bukan meneruskan kiriman klien. Cara cek tanpa data uji ke live: minta dukungan Hostinger mengonfirmasi perilaku `X-Forwarded-For`, atau lihat log aplikasi untuk satu kiriman sendiri yang membawa `X-Forwarded-For` palsu. Bila ternyata diteruskan, pemalsu hanya bisa melewati batas per IP; plafon global 30 kiriman valid per 10 menit tetap berlaku.
+
+Cek POST dari browser lama (tanpa `Sec-Fetch-Site`): `curl -s -o /dev/null -w "%{http_code}" -X POST -H "Origin: https://biadenrekacipta.com" -H "Content-Type: application/x-www-form-urlencoded" --data "x=1" https://biadenrekacipta.com/api/kirim/` harus 400 (validasi), bukan 403.
+
 Uji form: kirim satu pengajuan nyata dari produksi; email masuk ke `MAIL_TO` (balas ke pengirim lewat Reply-To) dan browser mendarat di `/terima-kasih/`. Kirim satu dengan kolom honeypot terisi (hanya bisa lewat curl): tidak ada email.
 
 ## 5. Staging dan noindex
@@ -88,6 +94,7 @@ Tidak berlaku untuk hosting Node.js dan sudah dinonaktifkan (berkas tidak dihapu
 ## 8. Batasan
 
 - HSTS belum diaktifkan (sulit dibatalkan); pertimbangkan setelah HTTPS stabil beberapa minggu.
-- Rate limit form disimpan di memori proses (lihat `buatLimiter` yang dipakai `src/pages/api/kirim.ts`); hilang saat restart dan tidak dibagi antarinstance. Cukup untuk satu proses.
+- Rate limit form disimpan di memori proses (lihat `buatLimiter` yang dipakai `src/pages/api/kirim.ts`); hilang saat restart dan tidak dibagi antarinstance. Cukup untuk satu proses. Dihitung sesudah validasi: 5 kiriman valid per IP dan 30 untuk semua pengunjung per 10 menit.
+- Body POST dibatasi 10 KiB di adapter (`bodySizeLimit`), termasuk chunked.
 - CDN dan preview per PR dari Cloudflare Pages tidak tersedia; preview digantikan staging manual.
 - Kuota SMTP, jumlah email per jam, dan batas resource paket Node.js mengikuti paket Hostinger [verify].

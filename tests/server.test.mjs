@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process';
 import { readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { createServer } from 'node:net';
+import { request as httpRequest } from 'node:http';
 
 const root = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const entry = join(root, 'dist', 'server', 'entry.mjs');
@@ -91,8 +92,57 @@ test('endpoint: SMTP kosong -> 503 tanpa detail internal, bukan sukses palsu', a
   assert.ok(!/smtp_|nodemailer|stack/i.test(t));
 });
 
+// S-02: body chunked (tanpa Content-Length) dihentikan di batas adapter, bukan dibaca penuh.
+// Aliran tidak pernah selesai: tanpa bodySizeLimit server menunggu terus dan tes habis waktu.
+test('endpoint: body chunked tanpa akhir -> 413 tanpa dibaca penuh', async () => {
+  const potong = new TextEncoder().encode('pesan=' + 'x'.repeat(4096));
+  const henti = AbortSignal.timeout(5000);
+  // Berhenti mengalir saat habis waktu supaya kegagalan tidak menggantung proses tes.
+  const body = new ReadableStream({ pull: (c) => new Promise((r) => setTimeout(() => { if (henti.aborted) c.close(); else c.enqueue(potong); r(); }, 1)) });
+  const r = await fetch(base + '/api/kirim/', { method: 'POST', redirect: 'manual', duplex: 'half', signal: henti, headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+  assert.equal(r.status, 413);
+  await r.arrayBuffer();
+});
+
+// H-13: halaman galat memakai stylesheet eksternal (CSP menolak style inline), dan berkasnya tersaji.
+test('endpoint: halaman galat tanpa style inline, dengan /galat.css', async () => {
+  const r = await kirim({ ...baik, email: 'salah' });
+  const t = await r.text();
+  assert.ok(!/\sstyle=/.test(t), 'style inline');
+  assert.match(t, /<link rel="stylesheet" href="\/galat\.css">/);
+  const css = await fetch(base + '/galat.css');
+  assert.equal(css.status, 200);
+  assert.match(css.headers.get('content-type') ?? '', /text\/css/);
+  await css.arrayBuffer();
+});
+
+// H-03: kiriman tidak valid tidak menghabiskan kuota (limiter dihitung sesudah validasi).
+test('endpoint: kiriman tidak valid tidak memicu 429', async () => {
+  for (let i = 0; i < 8; i++) assert.equal((await kirim({ ...baik, email: 'salah' })).status, 400);
+});
+
 test('endpoint: rate limit per IP -> 429 setelah batas', async () => {
   let last;
-  for (let i = 0; i < 8; i++) last = (await kirim({ ...baik, email: 'salah' })).status;
+  for (let i = 0; i < 8; i++) last = (await kirim(baik)).status;
   assert.equal(last, 429);
+});
+
+// H-03 / Z-26: lewat proxy (Host apex + X-Forwarded-*), browser tanpa Sec-Fetch-Site tidak lagi 403,
+// lintas situs tetap 403, dan X-Forwarded-For dari host terpercaya menjadi kunci limiter.
+const lewatProxy = (headers, body) => new Promise((res, rej) => {
+  const u = new URL(base);
+  const req = httpRequest({ host: u.hostname, port: u.port, path: '/api/kirim/', method: 'POST', headers: {
+    Host: 'biadenrekacipta.com', 'X-Forwarded-Proto': 'https', 'Content-Type': 'application/x-www-form-urlencoded',
+    'Content-Length': Buffer.byteLength(body), ...headers,
+  } }, (r) => { r.resume(); r.on('end', () => res(r.statusCode)); });
+  req.on('error', rej);
+  req.end(body);
+});
+
+test('endpoint: allowedDomains - Origin apex tanpa Sec-Fetch-Site diterima, lintas situs ditolak, IP dari X-Forwarded-For', async () => {
+  const isi = new URLSearchParams(baik).toString();
+  // IP 127.0.0.1 sudah kena 429 di tes sebelumnya; kunci dari X-Forwarded-For harus terpisah.
+  assert.equal(await lewatProxy({ Origin: 'https://biadenrekacipta.com', 'X-Forwarded-For': '203.0.113.7' }, isi), 503);
+  assert.equal(await lewatProxy({ Origin: 'https://www.biadenrekacipta.com', Host: 'www.biadenrekacipta.com', 'X-Forwarded-For': '203.0.113.8' }, isi), 503);
+  assert.equal(await lewatProxy({ Origin: 'https://evil.example', 'X-Forwarded-For': '203.0.113.9' }, isi), 403);
 });

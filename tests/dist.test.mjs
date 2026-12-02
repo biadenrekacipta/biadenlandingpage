@@ -396,7 +396,8 @@ test('FR-19..22 / BUG-5 / SEC-10: kartu katalog sesuai data, sampul berdimensi, 
   assert.equal((sec.match(/class="[^"]*kartu-buku/g) || []).length, katBuku.length);
   assert.equal((sec.match(/class="[^"]*kartu-jurnal/g) || []).length, katJurnal.length);
   const imgs = [...sec.matchAll(/<img[^>]*>/g)].map((m) => m[0]);
-  assert.equal(imgs.length, katBuku.length + katJurnal.length, 'jumlah img');
+  // Sampul wajib untuk buku, opsional untuk jurnal (content.config.ts): satu img per item yang punya sampul.
+  assert.equal(imgs.length, katBuku.length + katJurnal.filter((j) => j.sampul).length, 'jumlah img');
   for (const t of imgs) {
     assert.match(t, /\swidth="\d+"/, t);
     assert.match(t, /\sheight="\d+"/, t);
@@ -647,6 +648,8 @@ test('FR-33: script Umami hanya ada bila PUBLIC_UMAMI_ID terisi, tepat satu, def
       assert.equal(tags.length, 1, p);
       assert.match(tags[0], /\bdefer\b/);
       assert.ok(tags[0].includes(`data-website-id="${UMAMI_ID}"`), p);
+      // H-12: hanya domain produksi yang dihitung.
+      assert.ok(tags[0].includes('data-domains="biadenrekacipta.com,www.biadenrekacipta.com"'), p);
     }
   }
 });
@@ -775,4 +778,36 @@ test('GEO-6: tiap kartu buku menampilkan penulis (jurnal belum punya field edito
     assert.ok(kartu, `kartu buku "${b.judul}" tidak ada`);
     assert.ok(kartu.includes(b.penulis), `penulis "${b.penulis}" tidak tampil di kartu "${b.judul}"`);
   }
+});
+
+// H-01: tiap jurnal yang tampil menaut ke situsnya (https), di kartu katalog, dialog rak, dan llms.txt.
+test('H-01: tautan jurnal ada di katalog, rak, dan llms.txt', { skip: katJurnal.length === 0 }, () => {
+  const html = indexHtml();
+  const llms = readFileSync(join(dist, 'llms.txt'), 'utf8');
+  assert.ok(!llms.includes('(undefined)'), 'llms.txt mencetak (undefined)');
+  for (const j of katJurnal) {
+    assert.match(j.link ?? '', /^https:\/\//, `${j.id}: link https wajib bila unggulan`);
+    const href = `href="${j.link}"`;
+    assert.ok((html.split(href).length - 1) >= 2, `${j.id}: tautan di katalog dan rak`);
+    assert.ok(llms.includes(`(${j.link})`), `${j.id}: tautan di llms.txt`);
+  }
+});
+
+// H-10: favicon, ikon PNG, dan apple-touch-icon dirujuk tiap halaman dan berkasnya ada.
+test('H-10: favicon dirujuk dan ada di dist', () => {
+  for (const n of ['favicon.ico', 'favicon-32.png', 'apple-touch-icon.png']) assert.ok(existsSync(join(dist, n)), `${n} tidak ada`);
+  for (const [p, html] of htmlFiles()) {
+    assert.match(html, /<link rel="icon" href="\/favicon\.ico"/, p);
+    assert.match(html, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png"/, p);
+  }
+});
+
+// H-14: nama aksesibel tautan merek memuat teks yang terlihat (axe label-content-name-mismatch).
+test('H-14: aria-label nav-brand memuat teks terlihat', () => {
+  const html = indexHtml();
+  const a = html.match(/<a class="nav-brand"[\s\S]*?<\/a>/)?.[0];
+  assert.ok(a, 'nav-brand tidak ada');
+  const label = a.match(/aria-label="([^"]+)"/)?.[1] ?? '';
+  const terlihat = a.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  assert.ok(label.toLowerCase().includes(terlihat.toLowerCase()), `"${label}" tidak memuat "${terlihat}"`);
 });

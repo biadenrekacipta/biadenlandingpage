@@ -27,6 +27,24 @@ Pemilik meminta landing ringkas, soft selling, dan lebih visual. Alasan: biaya d
 - ISSN, lisensi CC BY 4.0, dan dewan redaksi tidak ditampilkan sampai pemilik memfinalkan.
 - Visual: halaman memakai satu bahasa visual dengan `docs/design-reference.md` (lihat catatan di sana). Gambar buatan sendiri berupa SVG lokal.
 
+## Keputusan 2026-12-17 (menggantikan bagian lain yang bertentangan)
+
+Pemilik memutuskan jalur pengajuan naskah dan menyamakan landing dengan tiga situs jurnal (audit Z-48, Z-49, Z-29, Z-74).
+- [FR-1] (diubah) Urutan di layar sama dengan urutan DOM: hero dulu, baru rak jurnal. CTA "Ajukan Naskah" menuju `#ajukan` dan terlihat tanpa scroll di 1440×900, 375×812, dan 360×640 ([FR-4]).
+- [FR-13] (diganti) The system shall memisahkan dua jalur:
+  - Pengajuan naskah: section `#ajukan` berisi pilihan tiga jurnal dari `jurnal.json`; tiap jurnal menaut ke `<link>about/submissions` di OJS-nya. Landing tidak menerima naskah atau tautan naskah. CTA "Ajukan Naskah" di hero, header, dan penutup menuju `#ajukan`; sheet detail rak menaut langsung ke halaman submissions jurnal yang dibuka.
+  - Pertanyaan: section `#tanya` berisi form "Tanya CS" (biaya, jadwal, pilih jurnal, buku). Endpoint `/api/kirim/`, honeypot, rate limit, batas body, dan persetujuan tidak berubah.
+- [BR-7] (diganti) Field form Tanya CS. Wajib: `nama` (2–100), `email` (format email), `topik` (select: Biaya, Jadwal terbit, Memilih jurnal, Penerbitan buku, Lainnya), `pesan` (20–1000), `persetujuan` (checkbox). Opsional: `whatsapp` (8–20 karakter: angka, spasi, `+`, `-`, tanda kurung). Field lain diabaikan dan tidak masuk email.
+- [BR-8], [SEC-2] (diubah) Tidak ada `link_naskah`. Form tidak meminta tautan apa pun; nilai `link_naskah` yang dikirim paksa tidak masuk email.
+- [FR-15] (diganti) `/terima-kasih/` menyatakan pertanyaan terkirim, bahwa naskah belum diajukan lewat form ini, dan menaut ke `/#ajukan`.
+- [FR-18] tetap: email dan WhatsApp tampil di samping form Tanya CS.
+- [FR-19], [FR-20], [FR-21], [FR-23] (diubah) Kartu jurnal dirender di `#ajukan` (logo, nama, bidang, ringkasan, tautan ajukan, tautan situs jurnal). Section `#katalog` hanya untuk buku dan tersembunyi selama `buku.json` kosong ([BR-6]). JSON-LD `Periodical` dibangun dari daftar kartu yang sama.
+- Judul dan meta TETAP "Penerbit Buku dan Jurnal Akademik". Kata "buku" tidak dihapus.
+- Status jurnal `terbit` di `jurnal.json` ditampilkan sebagai "Menerima naskah"; belum ada edisi terbit.
+- Klaim "hak cipta naskah tetap pada penulis" tidak ditayangkan sampai pemilik memfinalkan hak cipta dan lisensi.
+- Urutan jurnal mengikuti situs jurnal (footer OJS): BECONEX, BEDSOCART, BITECHNOS. Warna dan logo jurnal mengikuti `_brand/` dan token tema OJS masing-masing (lihat `docs/design-reference.md`, Keputusan 2026-12-17).
+- Metrik konversi [BR-14]: kunjungan `/terima-kasih/` kini mengukur pertanyaan ke CS. Pengajuan naskah dihitung di OJS, bukan di landing.
+
 ## 2. Business Case & Go/No-Go
 
 Semua angka adalah estimasi. Tidak ada yang diberikan di brief, jadi semua `[verify]`.

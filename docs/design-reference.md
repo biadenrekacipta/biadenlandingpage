@@ -438,3 +438,14 @@ User melonggarkan PRD: rak 3D boleh memakai **satu skrip eksternal `'self'`** se
 ## Keputusan 2026-11-17
 
 Landing dibuat ringkas dan soft selling; biaya dan jadwal ke CS (lihat PRD, "Keputusan 2026-11-17"). Seluruh halaman dibuat satu bahasa visual dengan referensi: label `.lbl`/`.box`, Newsreader besar, aksen cobalt, grain, garis `--rule`, reveal hanya mask/clip/scale tanpa fade opacity. Ilustrasi baru berupa SVG lokal duotone (ink, cobalt, vermilion, cream), tanpa foto stok dan tanpa logo mitra.
+
+## Keputusan 2026-12-17
+
+Atas keputusan pemilik (PRD, "Keputusan 2026-12-17"), warna sampul dan punggung tiap jurnal mengikuti warna primer tema OJS jurnal itu, dan logo memakai `logo-mark.png` dari `_brand/` (disalin ke `src/assets/jurnal/`, diproses `astro:assets`).
+| Jurnal | Token | Nilai | Sumber |
+|---|---|---|---|
+| BECONEX | `--j-beconex` | `#910b25` | `beconexTheme/styles/_beconex-tokens.less` `@bx-primary` |
+| BEDSOCART | `--j-bedsocart` | `#660277` | `bedsocartTheme/styles/_brand-vars.less` `@bec-accent` |
+| BITECHNOS | `--j-bitechnos` | `#062E5D` | `bitechnosTheme/styles/_tokens.less` `@bt-primary` |
+
+Ketiganya kontras >= 9:1 terhadap `--sheet`. `--cobalt` tetap warna penerbit (merek halaman, tombol, label). Urutan layar pertama: hero (judul, ringkasan, CTA) lalu rak; urutan DOM sama dengan urutan tampilan.

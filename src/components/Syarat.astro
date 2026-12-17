@@ -52,6 +52,6 @@ const sla = site.slaBalasanHariKerja;
   }
   .btn:hover { background: var(--ink); border-color: var(--ink); }
   @media (min-width: 768px) {
-    .syarat-grup { grid-template-columns: 1fr 1fr; gap: var(--space-4); align-items: start; }
+    .syarat-grup { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: var(--space-4); align-items: start; }
   }
 </style>

@@ -27,6 +27,10 @@
   --ink: #141414;
   --muted: #6d6a63;
   --cobalt: #1f3fb0;
+  /* Warna primer tema OJS tiap jurnal (docs/design-reference.md, Keputusan 2026-12-17). */
+  --j-beconex: #910b25;
+  --j-bedsocart: #660277;
+  --j-bitechnos: #062e5d;
   --rule: rgba(20, 20, 20, 0.9);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --sans: 'Inter Tight', system-ui, sans-serif;
@@ -134,9 +138,4 @@ html.pg-cur, html.pg-cur * { cursor: none; }
 .pg-cursor[data-st='btn'] .pc-ring { transform: scale(0.6); }
 .pg-cursor[data-st='btn'] .pc-dot { transform: scale(0); }
 
-/* Beranda: h1 tetap pertama di DOM (SEO-6), tetapi rak tampil lebih dulu di layar (referensi: rak jadi pusat layar pertama). */
-.beranda { display: flex; flex-direction: column; }
-.beranda > * { width: 100%; }
-.beranda > .rak { order: 1; }
-.beranda > .hero-wrap { order: 2; }
-.beranda > .isi { order: 3; }
+

@@ -43,6 +43,7 @@ Pemilik memutuskan jalur pengajuan naskah dan menyamakan landing dengan tiga sit
 - Status jurnal `terbit` di `jurnal.json` ditampilkan sebagai "Menerima naskah"; belum ada edisi terbit.
 - Klaim "hak cipta naskah tetap pada penulis" tidak ditayangkan sampai pemilik memfinalkan hak cipta dan lisensi.
 - Urutan jurnal mengikuti situs jurnal (footer OJS): BECONEX, BEDSOCART, BITECHNOS. Warna dan logo jurnal mengikuti `_brand/` dan token tema OJS masing-masing (lihat `docs/design-reference.md`, Keputusan 2026-12-17).
+- Endpoint `/_image` runtime dimatikan (404): semua gambar dioptimasi saat build. Menutup jalur advisori GHSA-r3h5-4585-7x3w sampai `astro` bisa naik ke >= 7.4.7 (butuh Node >= 22.23.4 di hosting).
 - Metrik konversi [BR-14]: kunjungan `/terima-kasih/` kini mengukur pertanyaan ke CS. Pengajuan naskah dihitung di OJS, bukan di landing.
 
 ## 2. Business Case & Go/No-Go

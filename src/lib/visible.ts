@@ -46,6 +46,9 @@ const katalog = <T extends OrderedItem>(items: T[], maks: number, nama: string):
   return hasil;
 };
 
+/** Halaman pengajuan naskah di OJS jurnal (keputusan 2026-12-17). `link` = beranda jurnal, mis. https://x.example/ */
+export const urlAjukan = (link: string): string => new URL('about/submissions', link).href;
+
 /** BR-4, BR-5, BR-10. */
 export const katalogBuku = <T extends OrderedItem>(items: T[]): T[] => katalog(items, MAKS_BUKU, 'buku');
 export const katalogJurnal = <T extends OrderedItem>(items: T[]): T[] => katalog(items, MAKS_JURNAL, 'jurnal');

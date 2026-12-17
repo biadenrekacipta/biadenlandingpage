@@ -7,7 +7,7 @@ const posisi = [
   { x: 190, y: 40, r: 2 },
   { x: 340, y: 78, r: 8 },
 ];
-const WARNA: Record<string, string> = { bitechnos: 'ts-cobalt', bedsocart: 'ts-vermilion', beconex: 'ts-ink' };
+const WARNA: Record<string, string> = { bitechnos: 'ts-bitechnos', bedsocart: 'ts-bedsocart', beconex: 'ts-beconex' };
 ---
 {jurnal.length > 0 && (
 <svg class="tiga" viewBox="0 0 520 440" role="img" aria-label={`Ilustrasi sampul ${jurnal.map((j) => j.singkat).join(', ')}`}>
@@ -38,8 +38,9 @@ const WARNA: Record<string, string> = { bitechnos: 'ts-cobalt', bedsocart: 'ts-v
   .dot { fill: var(--ink); opacity: 0.2; }
   .ht { opacity: 0.9; }
   .ts-sh { fill: var(--ink); opacity: 0.18; }
-  .ts-cobalt { fill: var(--cobalt); }
-  .ts-vermilion { fill: var(--vermilion, #c8391f); }
+  .ts-bitechnos { fill: var(--j-bitechnos); }
+  .ts-bedsocart { fill: var(--j-bedsocart); }
+  .ts-beconex { fill: var(--j-beconex); }
   .ts-ink { fill: var(--ink); }
   .ts-fr { fill: none; stroke: var(--sheet); stroke-width: 1; opacity: 0.6; }
   .mini { font: 600 8px var(--sans); letter-spacing: 0.14em; fill: var(--sheet); }

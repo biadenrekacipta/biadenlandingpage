@@ -1,27 +1,25 @@
 ---
-import { getEntry, getCollection } from 'astro:content';
+import { getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
-// FR-15, FR-16, BR-12: langkah berikutnya dari tahap nomor 2 alur.json (tanpa durasi, keputusan 2026-11-17); SLA hanya bila terisi. noindex, di luar sitemap.
+// FR-15 (keputusan 2026-12-17), FR-16, BR-12: form ini hanya untuk pertanyaan, jadi halaman ini tidak boleh terbaca sebagai tanda naskah masuk. noindex, di luar sitemap.
 const site = (await getEntry('site', 'site'))!.data;
-const tahap2 = (await getCollection('alur')).map((e) => e.data).find((t) => t.nomor === 2);
 const sla = site.slaBalasanHariKerja;
 ---
 <Base
-  title="Terima kasih, pengajuan Anda diterima"
-  description="Pengajuan Anda sudah terkirim. Lihat langkah berikutnya dalam proses penerbitan."
+  title="Terima kasih, pertanyaan Anda terkirim"
+  description="Pertanyaan Anda sudah terkirim ke tim kami. Naskah diajukan terpisah lewat situs jurnal yang dituju."
   noindex
 >
   <div class="wrap tk">
     <h1>Terima kasih</h1>
-    <p class="tk-lead">Pengajuan Anda sudah kami terima.</p>
-    {tahap2 && (
-      <section class="tk-next" aria-labelledby="tk-next-title">
-        <h2 id="tk-next-title">Langkah berikutnya: {tahap2.judul}</h2>
-        <p>{tahap2.deskripsi}</p>
-      </section>
-    )}
+    <p class="tk-lead">Pertanyaan Anda sudah terkirim.</p>
+    <section class="tk-next" aria-labelledby="tk-next-title">
+      <h2 id="tk-next-title">Naskah Anda belum diajukan</h2>
+      <p>Form ini hanya untuk pertanyaan. Untuk mengajukan naskah, pilih jurnal lalu kirim lewat sistem daring jurnal tersebut.</p>
+      <p><a class="btn lbl" href="/#ajukan">Ajukan naskah</a></p>
+    </section>
     {sla ? <p>Kami membalas dalam {sla} hari kerja.</p> : null}
-    <p><a class="btn lbl" href="/">Kembali ke beranda</a></p>
+    <p><a class="btn btn-alt lbl" href="/">Kembali ke beranda</a></p>
   </div>
 </Base>
 <style>
@@ -43,5 +41,7 @@ const sla = site.slaBalasanHariKerja;
     transition: background-color 0.45s var(--ease);
   }
   .btn:hover { background: var(--ink); border-color: var(--ink); }
+  .btn-alt { background: transparent; color: var(--cobalt); }
+  .btn-alt:hover { color: #fff; }
   @media (min-width: 768px) { .tk { padding-block: 96px; } }
 </style>

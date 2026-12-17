@@ -1,22 +1,20 @@
 ---
-import { getEntry } from 'astro:content';
-import { kontakLinks } from '../lib/kontak';
-const site = (await getEntry('site', 'site'))!.data;
-const { wa } = kontakLinks(site, 'Halo, saya tertarik menerbitkan naskah di jurnal Biadenrekacipta.');
+// Keputusan 2026-12-17: dua jalur. Naskah ke pilihan jurnal, pertanyaan ke form Tanya CS.
 ---
 <section class="tutup" aria-labelledby="tutup-title">
   <svg class="tutup-art" viewBox="0 0 300 300" aria-hidden="true" focusable="false">
-    <circle cx="170" cy="130" r="110" class="a" />
-    <circle cx="120" cy="170" r="90" class="b" />
-    <rect x="150" y="60" width="90" height="190" class="c" />
+    <circle cx="150" cy="150" r="140" class="ring" />
+    <g transform="rotate(-10 90 170)"><rect x="50" y="62" width="84" height="180" class="bk a" /><circle cx="92" cy="124" r="21" class="dot" /></g>
+    <g transform="rotate(10 210 170)"><rect x="166" y="62" width="84" height="180" class="bk c" /><circle cx="208" cy="124" r="21" class="dot" /></g>
+    <rect x="108" y="40" width="84" height="196" class="bk b" /><circle cx="150" cy="106" r="21" class="dot" />
   </svg>
   <div class="tutup-isi">
     <p class="lbl" data-rv>Mulai dari satu langkah</p>
     <h2 id="tutup-title" data-rv>Siap menerbitkan riset Anda?</h2>
-    <p class="tutup-p" data-rv>Kirim naskah lewat formulir di bawah, atau ngobrol dulu dengan tim kami.</p>
+    <p class="tutup-p" data-rv>Pilih jurnal yang sesuai dan kirim naskah di situs jurnalnya, atau tanya tim kami dulu.</p>
     <div class="tutup-btn" data-rv>
       <a class="btn lbl" href="#ajukan">Ajukan naskah</a>
-      {wa && <a class="btn btn-o lbl" href={wa} rel="noopener noreferrer">Tanya CS</a>}
+      <a class="btn btn-o lbl" href="#tanya">Tanya CS</a>
     </div>
   </div>
 </section>
@@ -32,12 +30,19 @@ const { wa } = kontakLinks(site, 'Halo, saya tertarik menerbitkan naskah di jurn
   .btn-o { background: transparent; color: var(--sheet); }
   .btn-o:hover { background: var(--sheet); border-color: var(--sheet); color: var(--cobalt); }
   :focus-visible { outline-color: var(--sheet); }
-  .tutup-art { position: absolute; right: -70px; bottom: -110px; width: 240px; height: 240px; }
-  .a { fill: var(--vermilion, #c8391f); mix-blend-mode: multiply; }
-  .b { fill: var(--ink); mix-blend-mode: multiply; opacity: 0.55; }
-  .c { fill: var(--sheet); opacity: 0.12; }
+  .tutup-art { display: none; position: absolute; }
+  .ring { fill: none; stroke: var(--sheet); stroke-width: 1; opacity: 0.5; }
+  .bk { stroke: var(--sheet); stroke-width: 1.5; }
+  .a { fill: var(--j-beconex); }
+  .b { fill: var(--j-bedsocart); }
+  .c { fill: var(--j-bitechnos); }
+  .dot { fill: var(--sheet); opacity: 0.9; }
   @media (min-width: 768px) {
     .tutup { padding: var(--space-5) 8%; }
-    .tutup-art { right: 2%; bottom: -40px; width: 520px; height: 520px; }
+    .tutup-art { display: block; right: 3%; top: 50%; width: 320px; height: 320px; margin-top: -160px; }
+    .tutup-isi { max-width: min(36rem, calc(100% - 330px)); }
+  }
+  @media (min-width: 1100px) {
+    .tutup-art { right: 6%; width: 400px; height: 400px; margin-top: -200px; }
   }
 </style>

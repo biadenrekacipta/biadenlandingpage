@@ -1,19 +1,19 @@
-// Validasi pengajuan form (FR-13, SEC-1). Aturan sama dengan atribut HTML5 di FormAjukan.astro.
-export const PERAN = ['Mahasiswa', 'Dosen', 'Peneliti', 'Penulis umum', 'Lainnya'] as const;
-export const JENIS = ['Ajukan naskah buku', 'Ajukan artikel jurnal', 'Pertanyaan umum'] as const;
+// Validasi form Tanya CS (FR-13, BR-7, SEC-1; keputusan 2026-12-17). Aturan sama dengan atribut HTML5 di FormTanya.astro.
+// Naskah tidak diajukan lewat form ini: pengajuan naskah berjalan di OJS tiap jurnal.
+export const TOPIK = ['Biaya', 'Jadwal terbit', 'Memilih jurnal', 'Penerbitan buku', 'Lainnya'] as const;
+// Pola atribut `pattern` di input whatsapp; dipakai ulang oleh validasi server.
+export const POLA_WA = '[0-9+\\(\\)\\- ]{8,20}';
+const WA = new RegExp(`^${POLA_WA}$`);
 
-export interface Pengajuan {
+export interface Pertanyaan {
   nama: string;
   email: string;
-  peran: string;
-  jenis: string;
-  judul_atau_topik: string;
-  institusi: string;
-  link_naskah: string;
+  whatsapp: string;
+  topik: string;
   pesan: string;
 }
 
-export type Hasil = { ok: true; data: Pengajuan } | { ok: false; galat: string };
+export type Hasil = { ok: true; data: Pertanyaan } | { ok: false; galat: string };
 
 // Hapus CR/LF dan karakter kontrol: mencegah header injection di subject/nama/replyTo.
 export const satuBaris = (s: string) => [...s].map((c) => { const n = c.charCodeAt(0); return n < 32 || n === 127 || n === 0x2028 || n === 0x2029 ? ' ' : c; }).join('').replace(/ +/g, ' ').trim();
@@ -23,46 +23,34 @@ const EMAIL = /^[^\s@<>",;:()\[\]\\]+@[^\s@<>",;:()\[\]\\]+\.[^\s@<>",;:()\[\]\\
 export function validasi(f: URLSearchParams): Hasil {
   const ambil = (k: string) => (f.get(k) ?? '').trim();
   const panjang = (k: string, min: number, max: number) => ambil(k).length >= min && ambil(k).length <= max;
-  const data: Pengajuan = {
+  // Hanya field di bawah yang dibaca; field lain yang dikirim paksa tidak masuk email.
+  const data: Pertanyaan = {
     nama: satuBaris(ambil('nama')),
     email: ambil('email'),
-    peran: ambil('peran'),
-    jenis: ambil('jenis'),
-    judul_atau_topik: satuBaris(ambil('judul_atau_topik')),
-    institusi: satuBaris(ambil('institusi')),
-    link_naskah: ambil('link_naskah'),
+    whatsapp: ambil('whatsapp'),
+    topik: ambil('topik'),
     pesan: ambil('pesan'),
   };
   if (!panjang('nama', 2, 100)) return { ok: false, galat: 'Nama harus 2 sampai 100 karakter.' };
   if (data.email.length > 254 || !EMAIL.test(data.email)) return { ok: false, galat: 'Alamat email tidak valid.' };
-  if (!(PERAN as readonly string[]).includes(data.peran)) return { ok: false, galat: 'Pilih peran dari daftar.' };
-  if (!(JENIS as readonly string[]).includes(data.jenis)) return { ok: false, galat: 'Pilih jenis pengajuan dari daftar.' };
-  if (!panjang('judul_atau_topik', 3, 200)) return { ok: false, galat: 'Judul atau topik harus 3 sampai 200 karakter.' };
-  if (data.institusi.length > 150) return { ok: false, galat: 'Institusi maksimal 150 karakter.' };
-  if (data.link_naskah) {
-    let u: URL | null = null;
-    try { u = new URL(data.link_naskah); } catch { /* tidak valid */ }
-    if (data.link_naskah.length > 500 || !u || u.protocol !== 'https:') return { ok: false, galat: 'Tautan naskah harus berupa tautan https.' };
-  }
-  if (!panjang('pesan', 20, 1000)) return { ok: false, galat: 'Pesan harus 20 sampai 1000 karakter.' };
+  if (data.whatsapp && !WA.test(data.whatsapp)) return { ok: false, galat: 'Nomor WhatsApp berisi 8 sampai 20 karakter: angka, spasi, +, -, atau tanda kurung.' };
+  if (!(TOPIK as readonly string[]).includes(data.topik)) return { ok: false, galat: 'Pilih topik dari daftar.' };
+  if (!panjang('pesan', 20, 1000)) return { ok: false, galat: 'Pertanyaan harus 20 sampai 1000 karakter.' };
   if (f.get('persetujuan') !== 'ya') return { ok: false, galat: 'Anda harus menyetujui kebijakan privasi.' };
   return { ok: true, data };
 }
 
-export function susunEmail(d: Pengajuan, dari: string, ke: string) {
+export function susunEmail(d: Pertanyaan, dari: string, ke: string) {
   return {
     from: dari,
     to: ke,
     replyTo: d.email,
-    subject: satuBaris(`Pengajuan baru: ${d.jenis} - ${d.nama}`),
+    subject: satuBaris(`Tanya CS: ${d.topik} - ${d.nama}`),
     text: [
       `Nama: ${d.nama}`,
       `Email: ${d.email}`,
-      `Peran: ${d.peran}`,
-      `Jenis: ${d.jenis}`,
-      `Judul atau topik: ${d.judul_atau_topik}`,
-      `Institusi: ${d.institusi || '-'}`,
-      `Tautan naskah: ${d.link_naskah || '-'}`,
+      `WhatsApp: ${d.whatsapp || '-'}`,
+      `Topik: ${d.topik}`,
       '',
       d.pesan,
     ].join('\n'),

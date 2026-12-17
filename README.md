@@ -36,7 +36,7 @@ Salin `.env.example` ke `.env`: `SITE_URL`, `PUBLIC_UMAMI_ID`, serta `SMTP_HOST`
 
 ## Catatan audit dependensi
 
-`npm audit --omit=dev --audit-level=high` lulus, tetapi `astro` 7.3.8 kena dua advisori moderate/low (GHSA-mh32-jxcr-mh9f, GHSA-r3h5-4585-7x3w; endpoint `/_image/` aktif di produksi). Perbaikan: `astro` >= 7.4.7, yang mensyaratkan Node >= 22.23.4 (lihat audit Z-25/H-11). Temuan high ada di rantai `@lhci/cli` (alat CI, bukan bagian situs). Tahap audit di CI memakai `--omit=dev`.
+`npm audit --omit=dev --audit-level=high` lulus, tetapi `astro` 7.3.8 kena dua advisori moderate/low (GHSA-mh32-jxcr-mh9f, GHSA-r3h5-4585-7x3w; endpoint `/_image/` aktif di versi live 17 Nov, dimatikan sejak 2026-12-17 lewat `image.endpoint` di `astro.config.mjs`). Perbaikan: `astro` >= 7.4.7, yang mensyaratkan Node >= 22.23.4 (lihat audit Z-25/H-11). Temuan high ada di rantai `@lhci/cli` (alat CI, bukan bagian situs). Tahap audit di CI memakai `--omit=dev`.
 
 ## Skill desain (t2)
 
@@ -87,18 +87,11 @@ Semua konten ada di `src/content/*.json`. Alur: buat branch, edit JSON, jalankan
 
 PR yang menyentuh `legalitas.json` atau `testimoni.json` butuh approve satu reviewer selain penulis PR. Penulis tidak boleh approve atau merge perubahannya sendiri. Testimoni hanya tampil bila `izin: true` dan `tanggalIzin` terisi.
 
-## Checklist staf: membuka link naskah (SEC-2)
+## Jalur pengajuan naskah dan pertanyaan (keputusan 2026-12-17)
 
-Link naskah dari form bisa berbahaya (phishing atau malware). Sebelum membuka:
-
-1. Pastikan link berawalan `https://`. Tolak `http://`, `javascript:`, dan skema lain.
-2. Baca domain lengkapnya. Waspada domain mirip, subdomain panjang, atau pemendek URL.
-3. Jangan unduh atau jalankan file `.exe`, `.zip`, `.js`, atau dokumen yang minta aktifkan makro.
-4. Buka di browser terbaru, bukan dari aplikasi lain yang mengeksekusi file otomatis. Jangan login atau isi kata sandi bila diminta.
-5. Layanan penyimpanan yang dikenal (Google Drive, Dropbox, OneDrive) lebih aman; tetap periksa pemilik file.
-6. Ragu: jangan buka, balas penulis lewat email resmi yang tercatat, dan laporkan ke penanggung jawab.
-
-Situs tidak pernah mengambil (fetch) isi link naskah; hanya staf yang membukanya.
+- Naskah diajukan di OJS tiap jurnal. Kartu di `#ajukan` dan sheet rak menaut ke `<link>about/submissions` dari `jurnal.json`.
+- Form `#tanya` ("Tanya CS") hanya menerima pertanyaan: nama, email, WhatsApp opsional, topik, pertanyaan. Tidak ada tautan atau berkas naskah (SEC-2).
+- Staf: bila penulis mengirim naskah atau tautan naskah lewat pertanyaan/email, jangan buka tautannya; arahkan ke situs jurnal yang dituju.
 
 ## Gambar (FR-35, TC-9)
 
@@ -125,7 +118,7 @@ Tidak ada tombol rollback di Hostinger. Rollback = deploy ulang commit/tag sebel
 
 Bukti uji rollback: belum dilakukan (butuh deploy nyata). Catat tanggal dan commit di sini setelah dicoba.
 
-## Form pengajuan (SMTP Hostinger)
+## Form Tanya CS (SMTP Hostinger)
 
 - Form mengirim POST ke `/api/kirim/` (endpoint Node `src/pages/api/kirim.ts`); CSP `form-action 'self'`. Tidak ada layanan form pihak ketiga (sebelumnya Web3Forms, diganti 2026-11-16).
 - Validasi di server, honeypot `botcheck` (terisi = redirect sukses tanpa email), lalu rate limit di memori: 5 kiriman valid per IP per 10 menit dan plafon 30 kiriman valid per 10 menit untuk semua pengunjung. Kiriman tidak valid tidak dihitung. Sukses: redirect 303 ke `/terima-kasih/`.

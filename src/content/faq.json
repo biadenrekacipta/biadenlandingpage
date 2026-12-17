@@ -2,7 +2,7 @@
   { "id": "alur", "pertanyaan": "Bagaimana alur menerbitkan naskah?", "jawaban": "Daftar akun di situs jurnal, siapkan naskah sesuai panduan penulis, lalu kirim lewat sistem daring. Naskah melewati skrining editorial, peer review, dan revisi bila diminta, lalu copyediting dan penerbitan. Pengiriman tidak menjamin penerimaan." },
   { "id": "syarat", "pertanyaan": "Apa syarat artikel jurnal?", "jawaban": "Naskah orisinal dan tidak sedang dipertimbangkan jurnal lain, mengikuti panduan penulis dan template resmi, memuat abstrak dan kata kunci, serta tanpa identitas penulis di naskah utama. Naskah utama berformat DOCX." },
   { "id": "review", "pertanyaan": "Bagaimana proses review di jurnal?", "jawaban": "Jurnal memakai double-blind peer review: identitas penulis dan reviewer dirahasiakan. Tahapnya: skrining editorial, cek plagiasi, penugasan minimal dua reviewer independen, evaluasi, keputusan editor (terima, revisi minor, revisi mayor, atau tolak), revisi bila diminta, lalu copyediting dan penerbitan." },
-  { "id": "jadwal", "pertanyaan": "Kapan jurnal terbit?", "jawaban": "BITECHNOS, BEDSOCART, dan BECONEX masing-masing terbit dua kali setahun: edisi pertama pada Juni dan edisi kedua pada Desember." },
-  { "id": "etika", "pertanyaan": "Bagaimana etika publikasi dijaga?", "jawaban": "Etika publikasi kami mengacu pada pedoman COPE. Hak cipta naskah tetap pada penulis." },
+  { "id": "jadwal", "pertanyaan": "Kapan jurnal terbit?", "jawaban": "BECONEX, BEDSOCART, dan BITECHNOS masing-masing terbit dua kali setahun: edisi pertama pada Juni dan edisi kedua pada Desember." },
+  { "id": "etika", "pertanyaan": "Bagaimana etika publikasi dijaga?", "jawaban": "Etika publikasi kami mengacu pada pedoman COPE." },
   { "id": "biaya", "pertanyaan": "Berapa biaya dan lama prosesnya?", "jawaban": "Rincian biaya dan jadwal tiap naskah dijelaskan langsung oleh tim CS kami lewat WhatsApp atau email, sesuai kebutuhan Anda." }
 ]

@@ -29,7 +29,7 @@ after(() => proc?.kill());
 
 const aset = () => '/_astro/' + readdirSync(join(root, 'dist', 'client', '_astro')).find((n) => n.endsWith('.css'));
 const kirim = (data, extra = {}) => fetch(base + '/api/kirim/', { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(data), ...extra });
-const baik = { nama: 'Budi Santoso', email: 'budi@example.com', peran: 'Dosen', jenis: 'Ajukan naskah buku', judul_atau_topik: 'Judul naskah', pesan: 'Pesan yang cukup panjang untuk lolos.', persetujuan: 'ya' };
+const baik = { nama: 'Budi Santoso', email: 'budi@example.com', topik: 'Biaya', pesan: 'Pesan yang cukup panjang untuk lolos.', persetujuan: 'ya' };
 
 test('FR-34 / SEC-6: CSP, nosniff, Referrer-Policy, X-Frame-Options di halaman, aset, 404, endpoint, robots', async () => {
   for (const [path, init, status] of [['/', {}, 200], ['/kebijakan-privasi/', {}, 200], [aset(), {}, 200], ['/og.png', {}, 200], ['/robots.txt', {}, 200], ['/tidak-ada/', {}, 404], ['/api/kirim/', {}, 405], ['/api/kirim/', { method: 'POST' }, 415]]) {
@@ -90,6 +90,17 @@ test('endpoint: SMTP kosong -> 503 tanpa detail internal, bukan sukses palsu', a
   assert.equal(r.status, 503);
   const t = await r.text();
   assert.ok(!/smtp_|nodemailer|stack/i.test(t));
+});
+
+// Z-25: endpoint gambar runtime dimatikan; tidak boleh melayani transformasi apa pun.
+test('Z-25: /_image mati (404), juga dengan href valid', async () => {
+  for (const p of ['/_image', '/_image/', '/_image/?href=%2Ffavicon-32.png&f=webp&w=16', '/_image?href=%2F_astro%2F..%2Fog.png&f=webp']) {
+    const r = await fetch(base + p, { redirect: 'manual' });
+    assert.ok(!(r.status >= 200 && r.status < 300), `${p}: ${r.status}`);
+    assert.ok(!/^image\//.test(r.headers.get('content-type') ?? ''), p);
+    await r.arrayBuffer();
+  }
+  assert.equal((await fetch(base + '/_image/?href=%2Ffavicon-32.png&f=webp&w=16')).status, 404);
 });
 
 // S-02: body chunked (tanpa Content-Length) dihentikan di batas adapter, bukan dibaca penuh.

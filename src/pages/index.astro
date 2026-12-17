@@ -11,7 +11,8 @@ import Pemisah from '../components/Pemisah.astro';
 import Katalog from '../components/Katalog.astro';
 import Testimoni from '../components/Testimoni.astro';
 import Faq from '../components/Faq.astro';
-import FormAjukan from '../components/FormAjukan.astro';
+import FormTanya from '../components/FormTanya.astro';
+import Ajukan from '../components/Ajukan.astro';
 import Nav from '../components/Nav.astro';
 import JsonLd from '../components/JsonLd.astro';
 import { sectionTampil } from '../lib/sections';
@@ -23,18 +24,16 @@ await Promise.all(
   ),
 );
 const site = (await getEntry('site', 'site'))!.data;
-// Katalog: anchor #katalog hanya ada bila ada item tampil (BR-6, BUG-4).
-const adaKatalog =
-  katalogBuku((await getCollection('buku')).map((e) => e.data)).length +
-    katalogJurnal((await getCollection('jurnal')).map((e) => e.data)).length >
-  0;
+// Jurnal tampil di #ajukan, buku di #katalog; keduanya hanya ada bila ada item tampil (BR-6, BUG-4).
+const adaKatalog = katalogBuku((await getCollection('buku')).map((e) => e.data)).length > 0;
+const adaJurnal = katalogJurnal((await getCollection('jurnal')).map((e) => e.data)).length > 0;
 // Section testimoni tampil bila ada testimoni berizin atau logo mitra (FR-26).
 const adaTestimoni =
   testimoniTampil((await getCollection('testimoni')).map((e) => e.data)).length > 0 ||
   (await getCollection('mitra')).length > 0;
 // Daftar section = sumber tunggal untuk nav dan markup (t10). Section lain didaftarkan saat komponennya dibuat.
 const adaFaq = (await getCollection('faq')).length > 0;
-const ada = sectionTampil({ profil: true, alur: true, katalog: adaKatalog, testimoni: adaTestimoni, faq: adaFaq, ajukan: true });
+const ada = sectionTampil({ profil: true, alur: true, katalog: adaKatalog, testimoni: adaTestimoni, faq: adaFaq, ajukan: adaJurnal, tanya: true });
 const tampil = (id: string) => ada.some((s) => s.id === id);
 // ponytail: kerangka section; isi diganti komponen di t9-t25. Judul di bawah hanya struktur, bukan klaim.
 // FR-32, SEO-5, GEO-5: Organization + WebSite dari site.json (sumber yang sama dengan hero, profil, footer). Tanpa BreadcrumbList di beranda.
@@ -60,7 +59,7 @@ const title = `${site.nama}: Penerbit Buku dan Jurnal Akademik`;
 const description = `Penerbit buku dan jurnal akademik ${site.nama}. Lihat profil, alur terbit, dan ajukan naskah Anda.`;
 ---
 <Base title={title} description={description}>
-  <Nav slot="header" nama={site.nama} sections={ada} jumlahJurnal={(await getCollection('jurnal')).length} />
+  <Nav slot="header" nama={site.nama} sections={ada} />
   <JsonLd data={ld} />
   <div class="beranda">
     <div class="wrap hero-wrap">
@@ -69,6 +68,7 @@ const description = `Penerbit buku dan jurnal akademik ${site.nama}. Lihat profi
     <Rak />
     <div class="wrap isi">
       <Pemisah />
+      {tampil('ajukan') && <Ajukan />}
       {tampil('profil') && <Profil />}
       <Alasan />
       {tampil('alur') && <Alur />}
@@ -76,7 +76,7 @@ const description = `Penerbit buku dan jurnal akademik ${site.nama}. Lihat profi
       {tampil('testimoni') && <Testimoni />}
       {tampil('faq') && <Faq />}
       <Penutup />
-      {tampil('ajukan') && <FormAjukan />}
+      {tampil('tanya') && <FormTanya />}
     </div>
   </div>
 </Base>

@@ -1,0 +1,98 @@
+---
+import { getCollection } from 'astro:content';
+import { katalogJurnal, urlAjukan } from '../lib/visible';
+import JsonLd from './JsonLd.astro';
+import Gambar from './Gambar.astro';
+// Keputusan 2026-12-17: pengajuan naskah berjalan di OJS. Section ini hanya memilih jurnal (FR-13, FR-20, FR-21, FR-23).
+// Semua teks jurnal dari jurnal.json (GR-11).
+const jurnal = katalogJurnal((await getCollection('jurnal')).map((e) => ({ ...e.data, id: e.id }))).map((j) => {
+  const [singkat, ...sisa] = j.nama.split(':');
+  return { ...j, singkat: (singkat ?? '').trim(), sub: sisa.join(':').trim() };
+});
+// FR-23: JSON-LD dari daftar yang sama dengan kartu.
+const graph = jurnal.map((j) => ({
+  '@type': 'Periodical',
+  name: j.nama,
+  ...(j.issn ? { issn: j.issn } : {}),
+  description: j.ringkasan,
+  ...(j.link ? { url: j.link } : {}),
+}));
+---
+{jurnal.length > 0 && (
+<section id="ajukan" aria-labelledby="ajukan-title">
+  <p class="lbl" data-rv>Ajukan Naskah</p>
+  <h2 id="ajukan-title" data-rv>Pilih jurnal untuk naskah Anda</h2>
+  <p class="ajukan-lead" data-rv>Naskah dikirim lewat sistem daring jurnal yang dituju. Daftar akun di sana, baca panduan penulisnya, lalu unggah naskah DOCX.</p>
+  <ul class="pilih">
+    {jurnal.map((j) => (
+      <li class={`kartu kartu-jurnal k-${j.id}`} data-rv>
+        {j.logo && <span class="kartu-logo"><Gambar src={j.logo} alt={`Logo ${j.singkat}`} width={104} height={72} fit="contain" /></span>}
+        <h3>{j.singkat}{j.sub && <><span class="sr">: </span><span class="kartu-sub">{j.sub}</span></>}</h3>
+        <p class="kartu-bidang lbl">{j.bidang}</p>
+        <p class="kartu-ringkas">{j.ringkasan}</p>
+        {j.status === 'segera-terbit' && <p class="kartu-status lbl">Segera terbit</p>}
+        {j.link && (
+          <div class="kartu-aksi">
+            <a class="aksi-ajukan lbl" href={urlAjukan(j.link)} target="_blank" rel="noopener noreferrer">Ajukan naskah<span class="sr"> ke {j.singkat} (tab baru)</span></a>
+            <a class="aksi-situs lbl" href={j.link} target="_blank" rel="noopener noreferrer">Kunjungi jurnal<span class="sr"> {j.singkat} (tab baru)</span></a>
+          </div>
+        )}
+      </li>
+    ))}
+  </ul>
+  <p class="ajukan-tanya">Belum yakin jurnal mana yang cocok? <a href="#tanya">Tanya CS dulu</a>.</p>
+  <JsonLd data={{ '@context': 'https://schema.org', '@graph': graph }} />
+</section>
+)}
+<style>
+  section { padding: 48px 0; display: grid; gap: var(--space-2); }
+  p { margin: 0; }
+  h2 { margin: 0; font-weight: 400; font-size: clamp(28px, 4.4vw, 56px); line-height: 1.05; letter-spacing: -0.02em; }
+  .ajukan-lead { max-width: 60ch; font-size: 19px; line-height: 1.5; }
+  .pilih { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: var(--space-3); }
+  .kartu {
+    --j: var(--ink);
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    background: var(--sheet);
+    border: 1px solid var(--rule);
+    border-top: 6px solid var(--j);
+  }
+  .k-beconex { --j: var(--j-beconex); }
+  .k-bedsocart { --j: var(--j-bedsocart); }
+  .k-bitechnos { --j: var(--j-bitechnos); }
+  .kartu-logo { display: block; }
+  .kartu-logo :global(img) { display: block; width: 104px; height: 72px; object-fit: contain; object-position: left center; }
+  h3 { margin: 0; display: grid; gap: 6px; font-weight: 400; font-size: 28px; line-height: 1.05; color: var(--j); }
+  .kartu-sub { font-style: italic; font-size: 19px; line-height: 1.25; color: var(--ink); }
+  .kartu-bidang { color: var(--j); line-height: 1.35; }
+  .kartu-ringkas { color: var(--muted); line-height: 1.5; }
+  .kartu-status { justify-self: start; padding: 6px 10px; border: 1px solid var(--j); color: var(--j); }
+  .kartu-aksi { display: grid; gap: var(--space-1); margin-top: var(--space-1); }
+  .kartu-aksi a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 16px;
+    text-align: center;
+    text-decoration: none;
+    border: 1px solid var(--j);
+    transition: background-color 0.45s var(--ease), color 0.45s var(--ease), border-color 0.45s var(--ease);
+  }
+  .aksi-ajukan { background: var(--j); color: #fff; }
+  .aksi-ajukan:hover { background: var(--ink); border-color: var(--ink); }
+  .aksi-situs { color: var(--j); }
+  .aksi-situs:hover { background: var(--j); color: #fff; }
+  .ajukan-tanya { font-size: 17px; }
+  .ajukan-tanya a { display: inline-flex; align-items: center; min-height: 44px; color: var(--cobalt); text-underline-offset: 3px; }
+  @media (min-width: 768px) {
+    section { padding: 80px 0 96px; }
+  }
+  @media (min-width: 1000px) {
+    /* Subgrid: judul, bidang, ringkasan, dan tombol ketiga kartu sebaris walau panjang teksnya beda. */
+    .pilih { grid-template-columns: repeat(3, 1fr); grid-template-rows: auto auto auto 1fr auto; row-gap: var(--space-2); }
+    .kartu { grid-row: span 5; grid-template-rows: subgrid; }
+  }
+</style>

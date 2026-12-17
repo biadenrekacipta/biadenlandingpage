@@ -9,12 +9,12 @@ export const prerender = false;
 const MAKS_BODY = 10 * 1024;
 const izinkan = buatLimiter();
 // ponytail: plafon global di atas batas per IP. X-Forwarded-For bisa dipalsukan bila edge tidak menimpanya;
-// plafon ini membatasi email yang lolos dalam kasus itu. Naikkan bila pengajuan sah mulai tertolak.
+// plafon ini membatasi email yang lolos dalam kasus itu. Naikkan bila pertanyaan sah mulai tertolak.
 const izinkanGlobal = buatLimiter(30);
 
 const halaman = (status: number, judul: string, pesan: string) =>
   new Response(
-    `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${judul}</title><link rel="stylesheet" href="/galat.css"></head><body><h1>${judul}</h1><p>${pesan}</p><p><a href="/#ajukan">Kembali ke form</a></p></body></html>`,
+    `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${judul}</title><link rel="stylesheet" href="/galat.css"></head><body><h1>${judul}</h1><p>${pesan}</p><p><a href="/#tanya">Kembali ke form</a></p></body></html>`,
     { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } },
   );
 
@@ -52,7 +52,7 @@ export const POST: APIRoute = async ({ request, clientAddress, redirect }) => {
   } catch (e) {
     // Jangan bocorkan detail SMTP ke klien; log hanya kode galat.
     console.error('[kirim] gagal kirim email:', (e as { code?: string }).code ?? 'tak dikenal');
-    return halaman(502, 'Pengiriman gagal', 'Pengajuan belum terkirim. Coba lagi nanti atau hubungi kami lewat email atau WhatsApp.');
+    return halaman(502, 'Pengiriman gagal', 'Pertanyaan belum terkirim. Coba lagi nanti atau hubungi kami lewat email atau WhatsApp.');
   }
   return redirect('/terima-kasih/', 303);
 };

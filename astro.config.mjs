@@ -22,6 +22,8 @@ export default defineConfig({
       { hostname: 'www.biadenrekacipta.com', protocol: 'https' },
     ],
   },
+  // Z-25: endpoint optimasi gambar saat request tidak dipakai (semua gambar dibuat saat build).
+  image: { endpoint: { route: '/_image', entrypoint: './src/lib/tanpa-endpoint-gambar.ts' } },
   // CSP tanpa inline (TC-6): paksa CSS jadi file terpisah.
   build: { inlineStylesheets: 'never' },
   integrations: [sitemap({ filter: (page) => !page.includes('/terima-kasih/') })],

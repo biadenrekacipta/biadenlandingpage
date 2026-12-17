@@ -4,17 +4,14 @@ import { legalitasTampil, katalogTampil } from '../lib/visible';
 // FR-1, FR-3, FR-4: satu h1 dari tagline, ringkasan, dua CTA, maks 3 badge legalitas terverifikasi.
 const site = (await getEntry('site', 'site'))!.data;
 const legalitas = (await getCollection('legalitas')).map((e) => e.data);
-const adaKatalog =
-  katalogTampil((await getCollection('buku')).map((e) => e.data)).length +
-    katalogTampil((await getCollection('jurnal')).map((e) => e.data)).length >
-  0;
+const adaKatalog = katalogTampil((await getCollection('buku')).map((e) => e.data)).length > 0;
 const badges = legalitasTampil(legalitas)
   .filter((l) => l.tampilDiHero)
   .slice(0, 3);
 const cta2 = adaKatalog ? { href: '#katalog', label: 'Lihat Katalog' } : { href: '#alur', label: 'Lihat Alur Terbit' };
 ---
 <section class="hero" aria-labelledby="hero-title">
-  <h1 id="hero-title">{site.tagline}</h1>
+  <h1 id="hero-title" lang="en">{site.tagline}</h1>
   <p class="hero-sum">{site.ringkasan}</p>
   <div class="hero-cta">
     <a class="btn btn-main lbl" href="#ajukan" data-umami-event="cta-ajukan">Ajukan Naskah</a>
@@ -29,16 +26,18 @@ const cta2 = adaKatalog ? { href: '#katalog', label: 'Lihat Katalog' } : { href:
   )}
 </section>
 <style>
-  .hero { padding-block: var(--space-3) var(--space-4); display: grid; gap: var(--space-2); justify-items: center; text-align: center; }
+  /* FR-4: CTA harus muat di layar pertama (1440x900, 375x812, 360x640); rak menyusul di bawahnya. */
+  .hero { padding-block: var(--space-3) var(--space-1); display: grid; gap: var(--space-2); justify-items: center; text-align: center; }
   h1 {
     margin: 0;
-    max-width: 24ch;
+    max-width: 30ch;
     font-weight: 400;
-    font-size: clamp(30px, 4.6vw, 60px);
-    line-height: 1.02;
+    font-size: clamp(30px, 3.9vw, 54px);
+    line-height: 1.04;
     letter-spacing: -0.025em;
+    text-wrap: balance;
   }
-  .hero-sum { margin: 0; max-width: 48ch; font-size: 17px; line-height: 1.5; }
+  .hero-sum { margin: 0; max-width: 58ch; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
   .hero-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-1) var(--space-2); margin-top: var(--space-1); }
   .btn {
     display: inline-flex;
@@ -56,6 +55,6 @@ const cta2 = adaKatalog ? { href: '#katalog', label: 'Lihat Katalog' } : { href:
   .badges { display: flex; flex-wrap: wrap; gap: var(--space-1); list-style: none; margin: var(--space-1) 0 0; padding: 0; }
   .badge { min-height: 32px; } /* badge informasional, bukan kontrol sentuh */
   @media (min-width: 768px) {
-    .hero { padding-block: var(--space-4) var(--space-5); gap: var(--space-2); }
+    .hero { padding-block: var(--space-4) var(--space-1); }
   }
 </style>

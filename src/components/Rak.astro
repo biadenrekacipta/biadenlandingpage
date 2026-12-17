@@ -1,6 +1,9 @@
 ---
 import '../styles/rak.css';
 import { getEntry, getCollection } from 'astro:content';
+import { getImage } from 'astro:assets';
+import { gambar } from '../lib/gambar';
+import { urlAjukan } from '../lib/visible';
 // Rak jurnal (docs/design-reference.md, Keputusan 2026-11-16). Tahap 1: markup statis; rak.js (tahap 2) menambah gerak.
 // GR-11: semua teks dari jurnal.json dan site.json. Sampul dan punggung digambar tipografis, bukan gambar penerbit.
 const site = (await getEntry('site', 'site'))!.data;
@@ -9,10 +12,12 @@ const jurnal = (await getCollection('jurnal'))
   .filter((j) => j.status !== 'diarsipkan')
   .sort((a, b) => a.urutan - b.urutan);
 // "BITECHNOS: Journal of ..." menjadi singkatan dan subjudul. Tanpa titik dua, seluruh nama jadi judul.
-const item = jurnal.map((j) => {
+const item = await Promise.all(jurnal.map(async (j) => {
   const [singkat, ...sisa] = j.nama.split(':');
-  return { ...j, singkat: (singkat ?? '').trim(), sub: sisa.join(':').trim() };
-});
+  // Logo jurnal dari _brand/ (keputusan 2026-12-17), WebP seukuran tampil.
+  const logo = j.logo ? await getImage({ src: gambar(j.logo), width: 208, height: 144, fit: 'contain', format: 'webp', quality: 75 }) : null;
+  return { ...j, singkat: (singkat ?? '').trim(), sub: sisa.join(':').trim(), gbr: logo?.src ?? null };
+}));
 // Satu sampul terbuka statis: yang di tengah. ponytail: data-r di CSS hanya mendukung -2..2 (maks 5 jurnal); rak.js menggantikannya.
 // Poster detail: teks SVG tidak membungkus baris sendiri, jadi dibungkus di sini.
 const bungkus = (t: string, maks: number) => {
@@ -27,7 +32,8 @@ const bungkus = (t: string, maks: number) => {
   if (cur) baris.push(cur);
   return baris;
 };
-const STATUS: Record<string, string> = { terbit: 'Terbit', 'segera-terbit': 'Segera terbit', diarsipkan: 'Diarsipkan' };
+// Keputusan 2026-12-17: status `terbit` = jurnal aktif menerima naskah; belum ada edisi.
+const STATUS: Record<string, string> = { terbit: 'Menerima naskah', 'segera-terbit': 'Segera terbit', diarsipkan: 'Diarsipkan' };
 // Pusat dan jeda (ms) tujuh tetesan tinta; sama dengan tabel referensi.
 const TINTA = [[150, 330], [340, 600], [250, 120], [90, 760], [400, 250], [260, 860], [230, 470]];
 const aktif = Math.floor(item.length / 2);
@@ -55,6 +61,7 @@ const cur = item[aktif]!;
                   <div class="cv-atas">
                     <span class="lbl">{site.nama}</span>
                   </div>
+                  {j.gbr && <span class="cv-logo"><img src={j.gbr} alt={`Logo ${j.singkat}`} width="208" height="144" loading="lazy" decoding="async" /></span>}
                 </div>
                 <div>
                   <p class="cv-judul">{j.singkat}</p>
@@ -97,7 +104,10 @@ const cur = item[aktif]!;
               <div class="mk"><p class="ln d-ring">{j.ringkasan}</p></div>
               {j.sub && <div class="mk"><p class="ln d-kredit">{j.sub}</p></div>}
               {link && (
-                <div class="mk"><a class="ln box lbl d-lihat" href={link} target="_blank" rel="noopener noreferrer">Lihat jurnal</a></div>
+                <div class="mk"><div class="ln d-aksi">
+                  <a class={`box lbl d-ajukan j-${j.id}`} href={urlAjukan(link)} target="_blank" rel="noopener noreferrer">Ajukan naskah</a>
+                  <a class="box lbl d-lihat" href={link} target="_blank" rel="noopener noreferrer">Lihat jurnal</a>
+                </div></div>
               )}
             </div>
             <svg class="d-poster" viewBox="0 0 474 900" aria-hidden="true" focusable="false">
@@ -116,6 +126,8 @@ const cur = item[aktif]!;
                 <rect class={`po-bg j-${j.id}`} width="474" height="900" />
                 <rect class="po-fr" x="14" y="14" width="446" height="872" />
                 <text class="po-lbl" x="47" y="84">{site.nama}</text>
+                {j.gbr && <rect class="po-plat" x="47" y="140" width="190" height="140" rx="4" />}
+                {j.gbr && <image href={j.gbr} x="64" y="156" width="156" height="108" />}
                 <text class="po-t" x="47" y="420">{j.singkat}</text>
                 {sub.map((t, i) => <text class="po-s" x="47" y={470 + i * 34}>{t}</text>)}
                 {bid.map((t, i) => <text class="po-lbl" x="47" y={830 - (bid.length - 1 - i) * 26}>{t}</text>)}

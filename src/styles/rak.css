@@ -2,7 +2,7 @@
    Geometri: --H tinggi kaset; --ws lebar punggung; --d lebar sampul = kedalaman kotak. */
 :root { --vermilion: #c8391f; } /* warna ada di deskripsi sampul referensi, belum punya token; di :root karena dialog dipindah ke <body> */
 .rak {
-  --H: min(46vh, 31vw);
+  --H: min(41vh, 31vw);
   --ws: calc(var(--H) * 142 / 840);
   --d: calc(var(--H) * 474 / 900);
   --gap: calc(var(--H) * 0.03);
@@ -23,7 +23,7 @@
 /* Kontrol hanya berguna dengan JS: tersembunyi sampai rak.js menandai data-js. */
 .rak:not([data-js]) .ctl { display: none; }
 
-.tabs { display: flex; position: relative; margin-bottom: var(--space-3); }
+.tabs { display: flex; position: relative; }
 .tabs button {
   position: relative;
   z-index: 1;
@@ -111,9 +111,13 @@
 .tape:not([data-open]) .cv > * { visibility: hidden; }
 
 /* Warna per jurnal (palet ink, cobalt, vermilion; krem = --sheet). */
-.j-bitechnos { background: var(--cobalt); fill: var(--cobalt); }
-.j-bedsocart { background: var(--vermilion); fill: var(--vermilion); }
-.j-beconex { background: var(--ink); fill: var(--ink); }
+.j-bitechnos { background: var(--j-bitechnos); fill: var(--j-bitechnos); }
+.j-bedsocart { background: var(--j-bedsocart); fill: var(--j-bedsocart); }
+.j-beconex { background: var(--j-beconex); fill: var(--j-beconex); }
+/* Logo jurnal di atas pelat krem: mark asli berwarna gelap, tidak terbaca di sampul gelap. */
+.cv-logo { display: inline-block; margin-top: calc(var(--d) * 0.07); width: calc(var(--d) * 0.42); padding: calc(var(--d) * 0.035); background: var(--sheet); border-radius: 2px; }
+.cv-logo img { display: block; width: 100%; height: auto; }
+.po-plat { fill: var(--sheet); }
 
 /* Punggung tipografis */
 .sp { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: calc(var(--H) * 0.04) 0; border: 1px solid rgba(244, 242, 237, 0.35); }
@@ -191,7 +195,10 @@
 .d-meta { color: var(--muted); }
 .d-ring { font-size: 17px; line-height: 1.5; max-width: 42ch; }
 .d-kredit { font-style: italic; font-size: 15px; color: var(--muted); }
-.d-lihat { color: var(--cobalt); border-color: var(--cobalt); padding: 0 20px; margin: 10px 0 1px; }
+.d-aksi { display: flex; flex-wrap: wrap; gap: var(--space-1); padding: 10px 0 1px; }
+.d-ajukan, .d-lihat { padding: 0 20px; }
+.d-ajukan { color: #fff; }
+.d-lihat { color: var(--cobalt); border-color: var(--cobalt); }
 .d-poster { justify-self: start; height: min(78vh, 900px); aspect-ratio: 474 / 900; max-width: 100%; }
 .po-fr { fill: none; stroke: rgba(244, 242, 237, 0.35); stroke-width: 2; }
 .po-lbl { font: 600 15px var(--sans); letter-spacing: 0.09em; fill: var(--sheet); }
@@ -205,6 +212,7 @@
   .panah-b { right: 6px; }
   .tabs button { padding: 0 8px; }
   .cv-atas { display: none; }
+  .cv-logo { margin-top: 0; }
   .sp-tag { writing-mode: vertical-rl; transform: rotate(180deg); padding: 5px 3px; letter-spacing: 0.05em; }
   .rak-cursor { display: none; }
   .rak[data-cursor], .rak[data-cursor] * { cursor: auto; }

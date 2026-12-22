@@ -1,26 +1,20 @@
-// Sekali jalan: membuat favicon dari logo penerbit (H-10). Hasil di public/ di-commit.
-// Pakai: node scripts/make-favicon.mjs   (sharp sudah terpasang)
-// Sumber: scripts/aset/logo-penerbit.png, salinan logo-penerbit.png yang dipakai tema OJS tiga jurnal.
-// Hanya lambang buku+pena (tanpa teks "PT BIADEN REKA CIPTA"): teks tidak terbaca di 16-32 px.
-// ponytail: .ico berisi satu PNG 48 px (format PNG-in-ICO, didukung semua browser modern). Upgrade: ikon SVG bila pemilik memberi logo vektor.
+// Sekali jalan: membuat favicon dari lambang logo penerbit (H-10). Hasil di public/ di-commit.
+// Pakai: node --experimental-strip-types scripts/make-favicon.mjs   (sharp sudah terpasang)
+// Hanya lambang buku+pena: tulisan logo tidak terbaca di 16-32 px.
+// ponytail: .ico berisi satu PNG 48 px (PNG-in-ICO, didukung semua browser modern).
 import sharp from 'sharp';
 import { writeFileSync } from 'node:fs';
+import { LAMBANG } from '../src/lib/logo.ts';
 
-const src = new URL('./aset/logo-penerbit.png', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
-const out = (n) => new URL(`../public/${n}`, import.meta.url);
-const PAPER = '#edebe6';
-
-// Lambang: potong di atas baris teks (y < 188), buang tepi transparan.
-const lambang = await sharp(src).extract({ left: 0, top: 0, width: 275, height: 188 }).trim().toBuffer();
-// sharp menjalankan flatten sebelum resize, jadi latar diisi lewat background resize/extend.
-const persegi = (px, pad, latar = { r: 0, g: 0, b: 0, alpha: 0 }) =>
-  sharp(lambang)
-    .resize(px - pad * 2, px - pad * 2, { fit: 'contain', background: latar })
-    .extend({ top: pad, bottom: pad, left: pad, right: pad, background: latar })
-    .png({ compressionLevel: 9 })
-    .toBuffer()
-    .then((b) => (typeof latar === 'string' ? sharp(b).flatten({ background: latar }).png({ compressionLevel: 9 }).toBuffer() : b));
-
+const persegi = (px, pad, latar) => {
+  const [x, y, w, h] = LAMBANG.viewBox.split(' ').map(Number);
+  const s = w / (1 - (2 * pad) / px); // sisi kanvas dalam satuan logo; lambang lebih lebar daripada tinggi
+  const vb = [x - (s - w) / 2, y - (s - h) / 2, s, s].join(' ');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="${vb}">
+    ${latar ? `<rect x="${x - s}" y="${y - s}" width="${3 * s}" height="${3 * s}" fill="${latar}"/>` : ''}
+    <path fill="#710C1D" fill-rule="evenodd" d="${LAMBANG.marun}"/><path fill="#D8AA55" d="${LAMBANG.emas}"/></svg>`;
+  return sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toBuffer();
+};
 const ico = (png) => {
   const h = Buffer.alloc(22);
   h.writeUInt16LE(0, 0); h.writeUInt16LE(1, 2); h.writeUInt16LE(1, 4); // ICONDIR: tipe ikon, 1 gambar
@@ -28,11 +22,11 @@ const ico = (png) => {
   h.writeUInt32LE(png.length, 14); h.writeUInt32LE(22, 18);
   return Buffer.concat([h, png]);
 };
-
-const p32 = await persegi(32, 1);
-const p48 = await persegi(48, 2);
-const p180 = await persegi(180, 18, PAPER); // iOS tidak memakai transparansi
-for (const [n, b] of [['favicon-32.png', p32], ['favicon.ico', ico(p48)], ['apple-touch-icon.png', p180]]) {
-  writeFileSync(out(n), b);
+for (const [n, b] of [
+  ['favicon-32.png', await persegi(32, 0.5)],
+  ['favicon.ico', ico(await persegi(48, 1))],
+  ['apple-touch-icon.png', await persegi(180, 20, '#FFFFFF')], // iOS tidak memakai transparansi
+]) {
+  writeFileSync(new URL(`../public/${n}`, import.meta.url), b);
   console.log(`public/${n} ${b.length} bytes`);
 }

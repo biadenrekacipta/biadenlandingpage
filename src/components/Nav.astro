@@ -4,10 +4,11 @@ import Logo from './Logo.astro';
 // FR-2: tautan hanya ke section yang tampil; menu ponsel <details> tanpa JS.
 interface Props {
   nama: string;
-  sections: Section[];
+  sections?: Section[]; // kosong di halaman selain beranda: hanya logo dan tombol
 }
-const { nama, sections } = Astro.props;
-const bisaAjukan = sections.some((s) => s.id === 'ajukan');
+const { nama, sections = [] } = Astro.props;
+const beranda = sections.length > 0;
+const bisaAjukan = !beranda || sections.some((s) => s.id === 'ajukan');
 // Tanya CS sudah jadi tombol di hero dan section sendiri; di desktop cukup lewat halaman, di ponsel ikut menu.
 const utama = sections.filter((s) => s.id !== 'tanya');
 ---
@@ -15,7 +16,7 @@ const utama = sections.filter((s) => s.id !== 'tanya');
   <div class="wrap nav-in">
     <a class="nav-brand" href="/" aria-label={`${nama}, ke beranda`}><Logo /><span class="sr">{nama}</span></a>
     {/* ponytail: dua daftar (inline di desktop, <details> di ponsel) tanpa JS. Satu <details> yang dipaksa terbuka di desktop butuh ::details-content yang belum merata di browser. */}
-    <nav aria-label="Navigasi utama">
+    {beranda && <nav aria-label="Navigasi utama">
       <ul class="nav-desktop">
         {utama.map((s) => <li><a class="nav-link" href={`#${s.id}`}>{s.label}</a></li>)}
       </ul>
@@ -25,8 +26,8 @@ const utama = sections.filter((s) => s.id !== 'tanya');
           {sections.map((s) => <li><a href={`#${s.id}`}>{s.label}</a></li>)}
         </ul>
       </details>
-    </nav>
-    {bisaAjukan && <a class="tombol nav-cta" href="#ajukan" data-umami-event="cta-ajukan">Ajukan naskah</a>}
+    </nav>}
+    {bisaAjukan && <a class:list={["tombol", "nav-cta", { selalu: !beranda }]} href={beranda ? "#ajukan" : "/#ajukan"} data-umami-event="cta-ajukan">Ajukan naskah</a>}
   </div>
 </header>
 <style>
@@ -35,9 +36,12 @@ const utama = sections.filter((s) => s.id !== 'tanya');
   .nav-brand { display: inline-flex; align-items: center; min-height: 48px; margin-right: auto; text-decoration: none; }
   ul { list-style: none; margin: 0; padding: 0; }
   .nav-desktop { display: none; }
-  .nav-link { display: inline-flex; align-items: center; min-height: 48px; padding: 0 16px; font-weight: 550; text-decoration: none; }
+  .nav-link { display: inline-flex; align-items: center; min-height: 48px; padding: 0 clamp(8px, 1.1vw, 16px); font-weight: 550; text-decoration: none; }
   .nav-link:hover { color: var(--marun); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.4em; }
-  .nav-cta { display: none; min-height: 48px; }
+  .nav-cta { display: none; min-height: 48px; white-space: nowrap; }
+  @media (min-width: 420px) {
+    .selalu { display: inline-flex; }
+  }
   summary { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 4px; font-weight: 600; cursor: pointer; list-style: none; }
   summary::-webkit-details-marker { display: none; }
   .nav-garis { width: 20px; height: 10px; border-block: 2px solid var(--marun); transition: height 180ms var(--lepas); }

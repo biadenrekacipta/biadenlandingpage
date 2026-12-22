@@ -1,18 +1,30 @@
 ---
 import { getEntry } from 'astro:content';
-// FR-7, GEO-5: satu sumber kontak (site.json), dipakai di Profil, Footer, dan form (t15).
+// FR-7, GEO-5: satu sumber kontak (site.json), dipakai di Tanya CS, Footer, dan kebijakan privasi.
+// `besar` = dua tautan besar di section Tanya CS; isinya tetap sama.
+interface Props {
+  besar?: boolean;
+}
+const { besar = false } = Astro.props;
 const site = (await getEntry('site', 'site'))!.data;
 const isEmail = site.email.includes('@');
 const waDigits = site.whatsapp.replace(/[\s()+-]/g, '');
 const waLink = /^\d{8,15}$/.test(waDigits) ? `https://wa.me/${waDigits}` : null;
 ---
-<address class="kontak">
-  {isEmail ? <a href={`mailto:${site.email}`}>{site.email}</a> : <span>{site.email}</span>}
-  {waLink ? <a href={waLink} rel="noopener noreferrer">{site.whatsapp}</a> : <span>{site.whatsapp}</span>}
+<address class:list={['kontak', { besar }]}>
+  {waLink ? <a href={waLink} rel="noopener noreferrer"><span class="jalur">WhatsApp</span> <span class="nilai">{site.whatsapp}</span></a> : <span>{site.whatsapp}</span>}
+  {isEmail ? <a href={`mailto:${site.email}`}><span class="jalur">Email</span> <span class="nilai">{site.email}</span></a> : <span>{site.email}</span>}
   {site.lokasi && <span>{site.lokasi}</span>}
 </address>
 <style>
-  .kontak { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); font-style: normal; font-size: 15px; }
+  .kontak { display: grid; justify-items: start; font-style: normal; }
   /* H-14, EC-1.9: target sentuh minimal 44px. */
-  .kontak a { display: inline-flex; align-items: center; min-height: 44px; }
+  .kontak a { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; text-decoration: none; }
+  .nilai { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  .jalur { margin-right: 0.4em; font-weight: 650; }
+  .besar { gap: 20px; }
+  .besar a { display: grid; justify-items: start; min-height: 56px; font-size: clamp(1.375rem, 2.3vw, 1.875rem); font-weight: 650; letter-spacing: -0.02em; color: var(--marun); }
+  .besar .nilai { text-decoration-thickness: 2px; }
+  .besar .jalur { font-size: 1.0625rem; font-weight: 550; letter-spacing: 0; color: var(--tinta-2); }
+  .besar a:hover { color: var(--marun-tua); }
 </style>

@@ -12,9 +12,9 @@ if (!sumber) throw new Error('Beri path folder plugins/themes (repo biacipta-bit
 const JURNAL = {
   beconex: { gelap: [38, 3, 10], tengah: [145, 11, 37], terang: [214, 92, 88], asli: 0.12, gamma: 1.25, cermin: { left: 260 }, potong: { left: 0, top: 120, width: 1600, height: 947 } },
   bedsocart: { gelap: [28, 0, 36], tengah: [102, 2, 119], terang: [190, 92, 196], asli: 0.16, gamma: 0.95, cermin: { left: 200 } },
-  bitechnos: { gelap: [2, 14, 32], tengah: [6, 46, 93], terang: [70, 132, 188], asli: 0.14, gamma: 0.8, cermin: { top: 300, bottom: 300, left: 300, right: 300 } },
+  bitechnos: { berkas: 'home-mission.webp', gelap: [2, 14, 32], tengah: [6, 46, 93], terang: [76, 138, 192], asli: 0.12, gamma: 1.7 },
 };
-const L = 1200;
+const L = 1400;
 const lum = (r, g, b) => {
   const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
   return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
@@ -22,9 +22,9 @@ const lum = (r, g, b) => {
 const MAKS = 1.05 / 4.6 - 0.05; // kontras putih 4,6:1
 
 for (const [id, j] of Object.entries(JURNAL)) {
-  let s = sharp(join(sumber, `${id}Theme`, 'assets', 'home-hero.webp'));
+  let s = sharp(join(sumber, `${id}Theme`, 'assets', j.berkas ?? 'home-hero.webp'));
   if (j.potong) s = s.extract(j.potong);
-  s = sharp(await s.resize({ width: L }).png().toBuffer());
+  s = sharp(await s.resize({ width: L, withoutEnlargement: true }).png().toBuffer());
   if (j.cermin) s = s.extend({ ...j.cermin, extendWith: 'mirror' });
   const { data, info } = await s.removeAlpha().raw().toBuffer({ resolveWithObject: true });
   // Rentang tonal foto (persentil 1 dan 99) ditarik penuh.

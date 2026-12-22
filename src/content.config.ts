@@ -19,6 +19,9 @@ const site = defineCollection({
     tagline: z.string().min(1).max(90),
     ringkasan: text,
     profil: text,
+    visi: text, // visi dan misi: terjemahan poster penerbit
+    misi: z.array(text).min(1),
+    komitmen: z.array(text).min(1),
     lokasi: z.string().min(1).optional(),
     email: text,
     whatsapp: text,

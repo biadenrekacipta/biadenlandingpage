@@ -1,19 +1,16 @@
 ---
-import { getEntry } from 'astro:content';
+import Kontak from './Kontak.astro';
 // FR-13, FR-17, FR-18, BR-7 (keputusan 2026-12-17): form Tanya CS tanpa JS, validasi HTML5 native.
 // Naskah diajukan lewat OJS tiap jurnal (#ajukan), bukan lewat form ini.
 // FR-14, SEC-1: form POST ke endpoint situs sendiri (src/pages/api/kirim.ts), honeypot botcheck.
 import { TOPIK, POLA_WA } from '../lib/pengajuan.ts';
-const site = (await getEntry('site', 'site'))!.data;
-const isEmail = site.email.includes('@');
-const waDigits = site.whatsapp.replace(/[\s()+-]/g, '');
-const waLink = /^\d{8,15}$/.test(waDigits) ? `https://wa.me/${waDigits}` : null;
 ---
-<section id="tanya" aria-labelledby="tanya-title">
-  <p class="lbl" data-rv>Tanya CS</p>
-  <h2 id="tanya-title" data-rv>Ada yang ingin ditanyakan?</h2>
-  <p class="tanya-lead">Tanyakan biaya, jadwal, atau jurnal yang cocok untuk naskah Anda. Form ini untuk pertanyaan; naskah diajukan lewat <a href="#ajukan">situs jurnal yang dituju</a>.</p>
-  <div class="tanya-grid">
+<section id="tanya" class="bagian" aria-labelledby="tanya-title">
+    <aside class="langsung">
+      <h2 id="tanya-title">Tanya CS sebelum mengirim naskah</h2>
+      <p class="tanya-lead">Tanyakan biaya, jadwal, atau jurnal yang cocok untuk naskah Anda. Naskahnya diajukan lewat <a href="#ajukan">situs jurnal yang dituju</a>.</p>
+      <Kontak besar />
+    </aside>
     <form class="tanya-form" action="/api/kirim/" method="POST">
       <p class="hp" aria-hidden="true">
         <label>Jangan diisi <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" /></label>
@@ -39,7 +36,7 @@ const waLink = /^\d{8,15}$/.test(waDigits) ? `https://wa.me/${waDigits}` : null;
           {TOPIK.map((t) => <option value={t}>{t}</option>)}
         </select>
       </div>
-      <div class="field">
+      <div class="field lebar">
         <label for="pesan">Pertanyaan</label>
         <textarea id="pesan" name="pesan" required minlength="20" maxlength="1000" rows="6"></textarea>
       </div>
@@ -47,70 +44,46 @@ const waLink = /^\d{8,15}$/.test(waDigits) ? `https://wa.me/${waDigits}` : null;
         <input id="persetujuan" name="persetujuan" type="checkbox" value="ya" required />
         <label for="persetujuan">Saya setuju data saya diproses sesuai <a href="/kebijakan-privasi/">kebijakan privasi</a>.</label>
       </div>
-      <button class="btn lbl" type="submit">Kirim pertanyaan</button>
+      <button class="tombol" type="submit">Kirim pertanyaan</button>
     </form>
-    <aside class="jalur" aria-labelledby="jalur-title">
-      <h3 id="jalur-title">Jalur langsung</h3>
-      <p>Lebih suka menghubungi langsung? Pakai kontak berikut.</p>
-      <ul>
-        <li><span class="lbl">Email</span>{isEmail ? <a href={`mailto:${site.email}`}>{site.email}</a> : <span>{site.email}</span>}</li>
-        <li><span class="lbl">WhatsApp</span>{waLink ? <a href={waLink} rel="noopener noreferrer">{site.whatsapp}</a> : <span>{site.whatsapp}</span>}</li>
-      </ul>
-    </aside>
-  </div>
 </section>
 <style>
-  section { padding: 48px 0; border-top: 1px solid var(--rule); display: grid; gap: var(--space-2); }
-  p { margin: 0; }
-  h2 { margin: 0; font-weight: 400; font-size: clamp(28px, 4.4vw, 56px); line-height: 1.05; letter-spacing: -0.02em; }
-  .tanya-lead { max-width: 60ch; font-size: 19px; line-height: 1.5; }
-  .tanya-grid { display: grid; gap: var(--space-4); margin-top: var(--space-1); }
-  .tanya-form { display: grid; gap: var(--space-2); max-width: 640px; }
-  .field { display: grid; gap: 6px; }
-  label { font-family: var(--sans); font-weight: 600; font-size: 14px; }
-  .opsi { font-weight: 500; color: var(--muted); }
-  input[type='text'], input[type='email'], input[type='tel'], select, textarea {
-    font: inherit;
-    font-size: 17px;
-    min-height: 44px;
-    padding: 10px 12px;
-    background: var(--sheet);
-    color: var(--ink);
-    border: 1px solid var(--rule);
-    border-radius: 0;
+  #tanya { display: grid; gap: 48px; background: var(--marun-pucat); }
+  .langsung { display: grid; gap: 24px; align-content: start; }
+  .tanya-lead { max-width: 44ch; font-size: 1.125rem; }
+  .tanya-form { position: relative; display: grid; gap: 24px 20px; }
+  .field { display: grid; gap: 8px; align-content: start; }
+  label { font-weight: 600; font-size: 1rem; line-height: 1.4; }
+  .opsi { font-weight: 450; color: var(--tinta-2); }
+  input:not([type='checkbox']), select, textarea {
     width: 100%;
+    min-height: 52px;
+    padding: 12px 14px;
+    font: inherit;
+    line-height: 1.5;
+    color: var(--tinta);
+    background-color: var(--putih);
+    border: 1px solid #9c7f84; /* 3,5:1 di atas putih */
+    border-radius: 6px;
+    caret-color: var(--marun);
   }
+  input:not([type='checkbox']):hover, select:hover, textarea:hover { border-color: var(--marun); }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 0; }
   textarea { resize: vertical; }
-  .tanya-lead a { color: var(--cobalt); text-underline-offset: 3px; }
-  .bantuan { font-size: 14px; color: var(--muted); }
-  .setuju { display: flex; gap: var(--space-1); align-items: flex-start; }
-  .setuju input { width: 24px; height: 24px; margin: 8px 4px 0 0; flex: none; accent-color: var(--cobalt); }
-  .setuju label { font-family: var(--serif); font-weight: 400; font-size: 17px; padding-block: 8px; }
+  .bantuan { font-size: 0.9375rem; color: var(--tinta-2); }
+  .setuju { display: flex; gap: 14px; align-items: flex-start; }
+  .setuju input { width: 24px; height: 24px; margin: 10px 0 0; flex: none; accent-color: var(--marun); }
+  .setuju label { padding-block: 10px; font-weight: 450; }
   /* Tautan inline di dalam label: area sentuh 44px tanpa mengubah tinggi baris (EC-1.9). */
   .setuju label a { display: inline-block; padding-block: 14px; margin-block: -14px; }
   /* Honeypot disembunyikan dari pengguna dan pembaca layar; bot tetap mengisinya (SEC-1). */
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-  .btn {
-    justify-self: start;
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 20px;
-    background: var(--cobalt);
-    color: #fff;
-    border: 1px solid var(--cobalt);
-    border-radius: 0;
-    cursor: pointer;
-    transition: background-color 0.45s var(--ease);
+  .tombol { justify-self: start; font: inherit; font-weight: 650; cursor: pointer; }
+  @media (min-width: 600px) {
+    .tanya-form { grid-template-columns: 1fr 1fr; }
+    .lebar, .setuju, .tombol { grid-column: 1 / -1; }
   }
-  .btn:hover { background: var(--ink); border-color: var(--ink); }
-  .jalur { border-top: 1px solid var(--rule); padding-top: var(--space-2); display: grid; gap: var(--space-1); align-content: start; }
-  .jalur h3 { margin: 0; font-weight: 400; font-size: 26px; line-height: 1.15; }
-  .jalur ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); }
-  .jalur li { display: grid; justify-items: start; gap: 2px; }
-  .jalur a { display: inline-block; min-height: 44px; line-height: 44px; overflow-wrap: anywhere; }
-  @media (min-width: 768px) {
-    section { padding: 96px 0; }
-    .tanya-grid { grid-template-columns: 2fr 1fr; gap: var(--space-5); }
+  @media (min-width: 960px) {
+    #tanya { grid-template-columns: 5fr 7fr; gap: 80px; }
   }
 </style>

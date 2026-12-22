@@ -89,7 +89,7 @@ PR yang menyentuh `legalitas.json` atau `testimoni.json` butuh approve satu revi
 
 ## Jalur pengajuan naskah dan pertanyaan (keputusan 2026-12-17)
 
-- Naskah diajukan di OJS tiap jurnal. Kartu di `#ajukan` dan sheet rak menaut ke `<link>about/submissions` dari `jurnal.json`.
+- Naskah diajukan di OJS tiap jurnal. Lembar hero dan panel di `#ajukan` menaut ke `<link>about/submissions` dari `jurnal.json`.
 - Form `#tanya` ("Tanya CS") hanya menerima pertanyaan: nama, email, WhatsApp opsional, topik, pertanyaan. Tidak ada tautan atau berkas naskah (SEC-2).
 - Staf: bila penulis mengirim naskah atau tautan naskah lewat pertanyaan/email, jangan buka tautannya; arahkan ke situs jurnal yang dituju.
 

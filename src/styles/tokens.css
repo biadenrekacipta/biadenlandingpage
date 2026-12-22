@@ -42,17 +42,6 @@
   --space-3: 24px;
   --space-4: 48px;
   --space-5: 96px;
-
-  /* ponytail: nama token lama dipetakan ke palet baru untuk section yang belum digarap; hapus di U2. */
-  --paper: var(--putih);
-  --sheet: var(--putih);
-  --ink: var(--tinta);
-  --muted: var(--tinta-2);
-  --cobalt: var(--marun);
-  --rule: var(--garis);
-  --ease: var(--lepas);
-  --sans: var(--huruf);
-  --serif: var(--huruf);
 }
 @media (max-width: 767px) {
   :root { --header-h: 64px; }
@@ -94,8 +83,10 @@ img { max-width: 100%; height: auto; }
   transition: background-color 180ms, border-color 180ms, color 180ms;
 }
 .tombol:hover { background: var(--marun-tua); border-color: var(--marun-tua); }
+.tombol:active { background: #2f040b; border-color: #2f040b; }
 .tombol-garis { background: transparent; color: var(--marun); }
 .tombol-garis:hover { background: var(--marun-pucat); border-color: var(--marun); color: var(--marun-tua); }
+.tombol-garis:active { background: #f1dde0; }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip {
@@ -112,9 +103,9 @@ img { max-width: 100%; height: auto; }
 .wrap { padding-inline: var(--tepi); }
 section[id], main[id] { scroll-margin-top: var(--header-h); }
 
-/* ponytail: sisa sistem label lama, hanya untuk section yang belum digarap; hapus di U2. */
-.lbl { font-weight: 600; font-size: 0.9375rem; line-height: 1.3; }
-.box { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+/* Irama section: satu ukuran jarak untuk semua bagian halaman. */
+.bagian { padding: clamp(72px, 9vw, 128px) var(--tepi); }
+.lead { max-width: 56ch; font-size: 1.125rem; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

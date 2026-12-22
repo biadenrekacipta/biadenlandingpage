@@ -24,10 +24,11 @@ interface RancanganLembar {
   atas: Tepi;
   bawah: Tepi;
   foto: Foto;
-  mulai: string; // jarak nama dari punggung, persen panjang busur
+  sampai?: number; // tepi diteruskan melewati ujungnya (1 = tepat di ujung), supaya lembar keluar layar
+  mulai: number; // jarak awal nama dari punggung, satuan viewBox
   nama: number; // letak garis dasar nama: 0 tepi bawah, 1 tepi atas
   bidang: number[]; // letak garis dasar bidang ilmu, satu per baris
-  mulaiBidang?: string;
+  mulaiBidang?: number;
 }
 interface Rancangan {
   lebar: number;
@@ -62,6 +63,15 @@ const susun = (r: Rancangan) => {
     const [sab, abc] = [di(sa, ab), di(ab, bc)];
     return [sa, sab, di(sab, abc)];
   };
+  /** Ujung lembar seperti bulu di logo: runcing di tepi atas, menyatu mulus ke tepi bawah. */
+  const ujung = (atas: Busur, bawah: Busur): string => {
+    const [t, l] = [atas[2], bawah[2]];
+    const j = Math.hypot(l[0] - t[0], l[1] - t[1]);
+    const k = Math.hypot(l[0] - bawah[1][0], l[1] - bawah[1][1]);
+    const c1: Titik = [t[0] + (l[0] - t[0]) * 0.3 + (l[1] - t[1]) * 0.04, t[1] + (l[1] - t[1]) * 0.3 - (l[0] - t[0]) * 0.04];
+    const c2: Titik = [l[0] + ((l[0] - bawah[1][0]) / k) * j * 0.42, l[1] + ((l[1] - bawah[1][1]) / k) * j * 0.42];
+    return `C${p(c1)} ${p(c2)} ${p(l)}`;
+  };
   /** Bilah dari satu busur: kedua titik kendali digeser tegak lurus tali busur, ujungnya tetap satu titik. */
   const runcing = ([a, b, c]: Busur, tebal: number): string => {
     const j = Math.hypot(c[0] - S[0], c[1] - S[1]);
@@ -76,13 +86,13 @@ const susun = (r: Rancangan) => {
     punggung: S,
     lembar: Object.fromEntries(
       Object.entries(r.lembar).map(([id, l]) => {
-        const atas = busur(l.atas);
-        const bawah = busur(l.bawah);
+        const atas = potong(busur(l.atas), l.sampai ?? 1);
+        const bawah = potong(busur(l.bawah), l.sampai ?? 1);
         const tinggi = l.foto.lebar * l.foto.rasio;
         return [
           id,
           {
-            bentuk: `${garis(atas)}L${p(bawah[2])}${mundur(bawah)}`,
+            bentuk: `${garis(atas)}${ujung(atas, bawah)}${mundur(bawah)}`,
             nama: garis(antara(bawah, atas, l.nama)),
             bidang: l.bidang.map((f) => garis(antara(bawah, atas, f))),
             mulai: l.mulai,
@@ -103,32 +113,32 @@ const susun = (r: Rancangan) => {
   };
 };
 
-/** Kipas rebah ke kanan: layar lebar, lembar keluar di tepi atas, kanan, dan bawah. */
+/** Kipas rebah ke kanan untuk layar >= 768px: ketiga lembar keluar di tepi atas dan kanan. */
 export const KIPAS_LEBAR = susun({
   lebar: 1000,
   tinggi: 780,
   punggung: [24, 772],
   lembar: {
-    bitechnos: { atas: { sudut: 73, panjang: 1010 }, bawah: { sudut: 50, panjang: 880 }, foto: { x: 307, y: 211, lebar: 1125, putar: -30, rasio: 0.778 }, mulai: '28%', nama: 0.42, bidang: [0.21] },
-    bedsocart: { atas: { sudut: 41, panjang: 1090 }, bawah: { sudut: 23.5, panjang: 1010 }, foto: { x: 659, y: 495, lebar: 1458, putar: -14, rasio: 0.571 }, mulai: '35%', nama: 0.42, bidang: [0.2] },
-    beconex: { atas: { sudut: 16, panjang: 1230 }, bawah: { sudut: -9, panjang: 1230 }, foto: { x: 670, y: 650, lebar: 1460, putar: 0, rasio: 0.486 }, mulai: '34%', nama: 0.5, bidang: [0.32] },
+    bitechnos: { atas: { sudut: 73, panjang: 1010 }, bawah: { sudut: 50, panjang: 880, rebah: 24 }, sampai: 1.45, foto: { x: 158, y: 122, lebar: 1820, putar: -20, rasio: 0.5386 }, mulai: 322, nama: 0.37, bidang: [0.17] },
+    bedsocart: { atas: { sudut: 41, panjang: 1090, rebah: 28 }, bawah: { sudut: 23.5, panjang: 1010, rebah: 29 }, sampai: 1.45, foto: { x: 659, y: 495, lebar: 1458, putar: -14, rasio: 0.571 }, mulai: 385, nama: 0.4, bidang: [0.18] },
+    beconex: { atas: { sudut: 15.5, panjang: 1230, rebah: 35 }, bawah: { sudut: -9, panjang: 1230 }, sampai: 1.25, foto: { x: 670, y: 650, lebar: 1460, putar: 0, rasio: 0.486 }, mulai: 385, nama: 0.47, bidang: [0.29] },
   },
   bilah: [{ warna: 'marun', sudut: 87, panjang: 590, tebal: 14, naik: 18, rebah: 28 }],
   sela: [
-    { atas: 'bitechnos', bawah: 'bedsocart', tebal: 9, akhir: 0.97 },
-    { atas: 'bedsocart', bawah: 'beconex', tebal: 9, akhir: 0.97 },
+    { atas: 'bitechnos', bawah: 'bedsocart', tebal: 12, akhir: 1.4 },
+    { atas: 'bedsocart', bawah: 'beconex', tebal: 11, akhir: 1.3 },
   ],
 });
 
-/** Kipas tegak untuk ponsel: selebar layar, sudut antar lembar lebih lebar supaya nama tetap besar. */
+/** Kipas tegak untuk ponsel: selebar layar, ujungnya terlihat dan melengkung, hanya nama jurnal. */
 export const KIPAS_TEGAK = susun({
   lebar: 1000,
   tinggi: 960,
   punggung: [120, 950],
   lembar: {
-    bitechnos: { atas: { sudut: 94, panjang: 930, naik: 14, rebah: 24 }, bawah: { sudut: 66, panjang: 940, naik: 20, rebah: 28 }, foto: { x: 290, y: 290, lebar: 1200, putar: -45, rasio: 0.778 }, mulai: '36%', mulaiBidang: '45%', nama: 0.52, bidang: [0.31, 0.14] },
-    bedsocart: { atas: { sudut: 60, panjang: 980, naik: 20, rebah: 28 }, bawah: { sudut: 37, panjang: 1080, naik: 22, rebah: 30 }, foto: { x: 670, y: 612, lebar: 1458, putar: -30, rasio: 0.571 }, mulai: '37%', mulaiBidang: '45%', nama: 0.56, bidang: [0.33, 0.15] },
-    beconex: { atas: { sudut: 31.5, panjang: 1160 }, bawah: { sudut: 5, panjang: 1120 }, foto: { x: 677, y: 767, lebar: 1399, putar: -8, rasio: 0.486 }, mulai: '36%', mulaiBidang: '38%', nama: 0.54, bidang: [0.35, 0.18] },
+    bitechnos: { atas: { sudut: 92, panjang: 950, naik: 16, rebah: 26 }, bawah: { sudut: 67, panjang: 870, naik: 20, rebah: 28 }, foto: { x: 160, y: 330, lebar: 1820, putar: -30, rasio: 0.5386 }, mulai: 262, nama: 0.33, bidang: [] },
+    bedsocart: { atas: { sudut: 61, panjang: 1010, naik: 20, rebah: 28 }, bawah: { sudut: 39.5, panjang: 900, naik: 22, rebah: 28 }, foto: { x: 670, y: 612, lebar: 1458, putar: -30, rasio: 0.571 }, mulai: 330, nama: 0.32, bidang: [] },
+    beconex: { atas: { sudut: 30, panjang: 1160 }, bawah: { sudut: 5, panjang: 1120 }, sampai: 1.1, foto: { x: 677, y: 767, lebar: 1399, putar: -8, rasio: 0.486 }, mulai: 360, nama: 0.34, bidang: [] },
   },
   bilah: [],
   sela: [
@@ -142,7 +152,7 @@ export const LEMBAR_PANEL = susun({
   lebar: 480,
   tinggi: 580,
   punggung: [0, 580],
-  lembar: { panel: { atas: { sudut: 55, panjang: 960 }, bawah: { sudut: 27, panjang: 800 }, foto: { x: 0, y: 0, lebar: 0, putar: 0, rasio: 1 }, mulai: '0%', nama: 0.5, bidang: [] } },
+  lembar: { panel: { atas: { sudut: 55, panjang: 960 }, bawah: { sudut: 27, panjang: 800 }, foto: { x: 0, y: 0, lebar: 0, putar: 0, rasio: 1 }, mulai: 0, nama: 0.5, bidang: [] } },
   bilah: [],
   sela: [],
 });

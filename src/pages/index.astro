@@ -4,8 +4,6 @@ import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Profil from '../components/Profil.astro';
 import Alur from '../components/Alur.astro';
-import Alasan from '../components/Alasan.astro';
-import Penutup from '../components/Penutup.astro';
 import Katalog from '../components/Katalog.astro';
 import Testimoni from '../components/Testimoni.astro';
 import Faq from '../components/Faq.astro';
@@ -33,7 +31,6 @@ const adaTestimoni =
 const adaFaq = (await getCollection('faq')).length > 0;
 const ada = sectionTampil({ profil: true, alur: true, katalog: adaKatalog, testimoni: adaTestimoni, faq: adaFaq, ajukan: adaJurnal, tanya: true });
 const tampil = (id: string) => ada.some((s) => s.id === id);
-// ponytail: kerangka section; isi diganti komponen di t9-t25. Judul di bawah hanya struktur, bukan klaim.
 // FR-32, SEO-5, GEO-5: Organization + WebSite dari site.json (sumber yang sama dengan hero, profil, footer). Tanpa BreadcrumbList di beranda.
 const origin = new URL('/', Astro.site).href;
 const orgId = `${origin}#organization`;
@@ -56,19 +53,15 @@ const ld = {
 const title = `${site.nama}: Penerbit Buku dan Jurnal Akademik`;
 const description = `Penerbit buku dan jurnal akademik ${site.nama}. Lihat profil, alur terbit, dan ajukan naskah Anda.`;
 ---
-<Base title={title} description={description}>
+<Base title={title} description={description} latarFooter="pucat">
   <Nav slot="header" nama={site.nama} sections={ada} />
   <JsonLd data={ld} />
   <Hero />
   {tampil('ajukan') && <Ajukan />}
-  <div class="wrap">
-    {tampil('alur') && <Alur />}
-    {tampil('profil') && <Profil />}
-    <Alasan />
-    {tampil('katalog') && <Katalog />}
-    {tampil('testimoni') && <Testimoni />}
-    {tampil('faq') && <Faq />}
-    <Penutup />
-    {tampil('tanya') && <FormTanya />}
-  </div>
+  {tampil('alur') && <Alur />}
+  {tampil('profil') && <Profil />}
+  {tampil('katalog') && <Katalog />}
+  {tampil('testimoni') && <Testimoni />}
+  {tampil('faq') && <Faq />}
+  {tampil('tanya') && <FormTanya />}
 </Base>

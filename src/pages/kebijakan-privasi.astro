@@ -1,6 +1,7 @@
 ---
 import { getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
 import Kontak from '../components/Kontak.astro';
 import JsonLd from '../components/JsonLd.astro';
 import { formatTanggal } from '../lib/tanggal';
@@ -22,8 +23,9 @@ const ld = {
   title="Kebijakan Privasi"
   description={`Data apa yang dikumpulkan form Tanya CS ${site.nama}, tujuannya, pihak ketiga yang terlibat, dan berapa lama data disimpan.`}
 >
+  <Nav slot="header" nama={site.nama} />
   <JsonLd data={ld} />
-  <article class="wrap kp">
+  <article class="bagian kp">
     <h1>Kebijakan Privasi</h1>
     <p class="kp-lead">Halaman ini menjelaskan data yang Anda kirim lewat form di situs {site.nama} dan cara kami memakainya.</p>
 
@@ -68,16 +70,17 @@ const ld = {
       <Kontak />
     </section>
 
-    <p class="lbl kp-tgl">Terakhir diperbarui: <time datetime={site.lastUpdated}>{formatTanggal(site.lastUpdated)}</time></p>
+    <p class="kp-tgl">Terakhir diperbarui: <time datetime={site.lastUpdated}>{formatTanggal(site.lastUpdated)}</time></p>
   </article>
 </Base>
 <style>
-  .kp { padding-block: 48px; display: grid; gap: var(--space-3); max-width: 760px; }
-  .kp p, .kp ul { margin: 0; }
-  h1 { margin: 0; font-weight: 400; font-size: clamp(40px, 7vw, 88px); line-height: 1; letter-spacing: -0.02em; }
-  .kp-lead { font-size: 19px; }
-  section { border-top: 1px solid var(--rule); padding-top: var(--space-2); display: grid; gap: var(--space-1); }
-  h2 { margin: 0; font-weight: 400; font-size: 26px; line-height: 1.15; }
-  ul { padding-left: 1.2em; display: grid; gap: 6px; }
-  @media (min-width: 768px) { .kp { padding-block: 96px; } }
+  .kp { display: grid; gap: 40px; }
+  .kp > * { max-width: 68ch; }
+  h1 { font-size: clamp(2.75rem, 5vw, 4.5rem); }
+  .kp-lead { font-size: 1.1875rem; }
+  section { display: grid; gap: 12px; }
+  h2 { font-size: clamp(1.5rem, 2.2vw, 2rem); }
+  ul { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
+  li::marker { color: var(--marun); }
+  .kp-tgl { font-size: 0.9375rem; color: var(--tinta-2); }
 </style>

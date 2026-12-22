@@ -6,8 +6,9 @@ interface Props {
   title: string;
   description: string;
   noindex?: boolean;
+  latarFooter?: 'putih' | 'pucat';
 }
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, latarFooter = 'putih' } = Astro.props;
 // FR-33, GR-15: satu-satunya script pihak ketiga. Umami Cloud tanpa cookie; hanya dirender bila PUBLIC_UMAMI_ID terisi.
 const umamiId = import.meta.env.PUBLIC_UMAMI_ID;
 ---
@@ -22,6 +23,6 @@ const umamiId = import.meta.env.PUBLIC_UMAMI_ID;
     <a class="skip" href="#main">Lewati ke konten</a>
     <slot name="header" />
     <main id="main" tabindex="-1"><slot /></main>
-    <Footer />
+    <Footer latar={latarFooter} />
   </body>
 </html>

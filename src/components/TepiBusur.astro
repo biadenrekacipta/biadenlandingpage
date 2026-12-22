@@ -1,0 +1,13 @@
+---
+// Tepi atas bidang marun: satu busur halaman seperti di logo, dengan bilah emas menempel di atasnya.
+// Dipakai dua kali (profil dan footer); jangan dijadikan hiasan berulang (docs/design-reference.md).
+---
+<svg class="tepi-busur" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <path class="bidang" d="M0 100.5V96C22 44 56 12 100 8V100.5Z" />
+  <path class="emas" d="M0 92C22 38 56 6 100 3C56 9.5 22 41 0 92Z" />
+</svg>
+<style>
+  .tepi-busur { display: block; width: 100%; height: clamp(64px, 12vw, 200px); margin-bottom: -1px; overflow: visible; }
+  .bidang { fill: var(--marun-tua); }
+  .emas { fill: var(--emas); }
+</style>

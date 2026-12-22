@@ -56,9 +56,8 @@ Ulangi tiap bulan setelah rilis:
 - [ ] `curl -I` produksi menampilkan CSP, `X-Content-Type-Options: nosniff`, dan `Referrer-Policy` (dikirim server Node, bukan `.htaccess`).
 - [ ] Rollback (deploy ulang commit/tag sebelumnya atau `git revert`) sudah dicoba sekali; tanggal dicatat di README.
 
-## 7. Rak jurnal (rak.js, keputusan 2026-11-16)
+## 7. Hero dan tampilan (keputusan 2026-12-22)
 
-- [ ] Header CSP produksi (`curl -I`) tidak diubah, dan konsol bersih dari pelanggaran CSP di desktop dan mobile saat rak dipakai (geser, buka detail, tutup).
-- [ ] Tanpa JS (matikan JavaScript di browser): tiga jurnal tampil sebagai deret statis dengan satu sampul terbuka, tab dan tombol rak tidak muncul.
-- [ ] Sampul dan punggung tipografis diganti gambar asli penerbit bila sudah ada (`sampul` bukan `[verify]`); tombol "Lihat jurnal" muncul hanya bila `link` berupa URL https.
-- [ ] Cek visual 1440 px dan 375 px, `prefers-reduced-motion: reduce`, dan keyboard (kiri/kanan, Enter, Escape, fokus kembali ke tombol putar).
+- [ ] Header CSP produksi (`curl -I`) tidak diubah, dan konsol bersih di desktop dan ponsel.
+- [ ] Tiga lembar hero menaut ke halaman submissions jurnal yang benar; tautan template .docx menjawab 200.
+- [ ] Tanpa JS dan dengan reduced motion: kipas langsung terbuka, semua isi terbaca.

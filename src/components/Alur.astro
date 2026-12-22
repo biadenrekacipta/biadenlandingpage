@@ -1,60 +1,68 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
 import Syarat from './Syarat.astro';
-import Ikon from './Ikon.astro';
-const IKON = ['naskah', 'skrining', 'review', 'keputusan', 'terbit'] as const;
 import { kontakLinks } from '../lib/kontak';
 // FR-9 (keputusan 2026-11-17): alur ringkas, tanpa durasi/biaya; detail biaya dan jadwal ditangani CS.
 const tahap = (await getCollection('alur')).map((e) => e.data).sort((a, b) => a.nomor - b.nomor);
 const site = (await getEntry('site', 'site'))!.data;
-const { wa, mail } = kontakLinks(site, 'Halo, saya ingin menanyakan biaya dan jadwal penerbitan naskah.');
+const { wa } = kontakLinks(site, 'Halo, saya ingin menanyakan biaya dan jadwal penerbitan naskah.');
 ---
-<section id="alur" aria-labelledby="alur-title">
-  <p class="lbl" data-rv>Alur Terbit</p>
-  <h2 id="alur-title" data-rv>Dari naskah sampai terbit, kami temani</h2>
-  <p class="alur-lead">Prosesnya jelas dalam {tahap.length} langkah. Anda fokus pada riset, kami mengawal sisanya.</p>
-  <ol class="alur-list">
-    {tahap.map((t) => (
-      <li class="alur-item" data-rv>
-        <Ikon nama={IKON[(t.nomor - 1) % IKON.length]!} />
-        <span class="alur-no lbl" aria-hidden="true">{String(t.nomor).padStart(2, '0')}</span>
-        <h3>{t.judul}</h3>
-        <p class="alur-desc">{t.deskripsi}</p>
-      </li>
-    ))}
-  </ol>
-  <div class="alur-cs" data-rv>
-    <p class="alur-cs-teks">Ingin tahu biaya dan jadwal untuk naskah Anda? Tim CS kami menjelaskannya langsung.</p>
-    <div class="alur-cs-btn">
-      {wa && <a class="btn lbl" href={wa} rel="noopener noreferrer">Tanya CS di WhatsApp</a>}
-      {mail && <a class="btn btn-alt lbl" href={mail}>Atau lewat email</a>}
-    </div>
+<section id="alur" class="bagian" aria-labelledby="alur-title">
+  <div class="kepala">
+    <h2 id="alur-title">Dari naskah sampai terbit</h2>
+    <p class="alur-lead">Prosesnya jelas dalam {tahap.length} langkah. Pengiriman tidak menjamin penerimaan; keputusan ada di tangan editor.</p>
   </div>
-  <Syarat />
+  <div class="jalur">
+    {/* Tepi lembar: parabola y = 231 (1,1 - x)^2 px terhadap lebar wadah. Letak titik di CSS memakai rumus yang sama. */}
+    <svg class="busur" viewBox="0 0 100 280" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path class="b-marun" d="M-30 470Q40 12 110 14Q40 24 -30 470Z" />
+      <path class="b-emas" d="M-30 452.8Q40 -11 110 0Q40 11 -30 452.8Z" />
+    </svg>
+    <svg class="tegak" viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M5 0Q10 50 5 100Q0 50 5 0Z" />
+    </svg>
+    <ol class="alur-list">
+      {tahap.map((t) => (
+        <li class="alur-item">
+          <span class="titik" aria-hidden="true">{t.nomor}</span>
+          <h3>{t.judul}</h3>
+          <p>{t.deskripsi}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <Syarat wa={wa} />
 </section>
 <style>
-  section { padding: 48px 0; border-top: 1px solid var(--rule); display: grid; gap: var(--space-2); }
-  p { margin: 0; }
-  h2 { margin: 0; font-weight: 400; font-size: clamp(28px, 4.4vw, 56px); line-height: 1.05; letter-spacing: -0.02em; }
-  .alur-lead { max-width: 60ch; font-size: 19px; line-height: 1.5; }
-  .alur-list { list-style: none; margin: var(--space-1) 0 0; padding: 0; display: grid; gap: var(--space-3); }
-  .alur-item { border-top: 1px solid var(--rule); padding-top: var(--space-2); display: grid; gap: var(--space-1); align-content: start; }
-  .alur-item h3 { margin: 0; font-weight: 400; font-size: 26px; line-height: 1.15; }
-  .alur-desc { max-width: 40ch; color: var(--muted); }
-  .alur-cs { border: 1px solid var(--rule); padding: var(--space-3); display: grid; gap: var(--space-2); }
-  .alur-cs-teks { font-size: 22px; line-height: 1.3; max-width: 36ch; }
-  .alur-cs-btn { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
-  .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; text-decoration: none; background: var(--cobalt); color: #fff; border: 1px solid var(--cobalt); transition: background-color 0.45s var(--ease), color 0.45s var(--ease); }
-  .btn:hover { background: var(--ink); border-color: var(--ink); }
-  .btn-alt { background: transparent; color: var(--cobalt); }
-  .btn-alt:hover { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
-  @media (max-width: 767px) {
-    .alur-item { grid-template-columns: auto 1fr; column-gap: var(--space-2); }
-    .alur-item > :global(:first-child) { grid-row: span 3; align-self: start; }
-  }
-  @media (min-width: 768px) {
-    section { padding: 96px 0; }
-    .alur-list { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--space-3); }
-    .alur-cs { grid-template-columns: 1fr auto; align-items: center; }
+  #alur { overflow: clip; }
+  .kepala { display: grid; gap: 20px; position: relative; z-index: 1; }
+  .alur-lead { max-width: 44ch; font-size: 1.125rem; }
+  .jalur { position: relative; margin-top: 40px; }
+  .busur { display: none; }
+  .b-emas, .tegak { fill: var(--emas); }
+  .b-marun { fill: var(--marun); }
+  .tegak { position: absolute; left: 18px; top: 0; width: 8px; height: calc(100% - 64px); }
+  .alur-list { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 32px; }
+  .alur-item { position: relative; padding-left: 68px; min-height: 48px; }
+  .titik { position: absolute; left: 0; top: -8px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--marun); color: var(--putih); font-weight: 700; font-size: 1.125rem; line-height: 1; box-shadow: 0 0 0 5px var(--putih); }
+  /* Langkah terakhir = terbit: titiknya emas. */
+  .alur-item:last-child .titik { background: var(--emas); color: var(--marun-tua); }
+  h3 { color: var(--marun-tua); }
+  .alur-item p { margin-top: 8px; max-width: 46ch; }
+  @media (min-width: 960px) {
+    .kepala { width: 46%; }
+    .jalur { margin-top: -64px; }
+    .tegak { display: none; }
+    .busur { display: block; position: absolute; inset: 0 0 auto; width: 100%; height: 280px; overflow: visible; }
+    .alur-list { grid-template-columns: repeat(5, 1fr); gap: 0; align-items: start; }
+    .alur-item { padding: 68px 28px 0 0; }
+    .titik { top: 0; width: 48px; height: 48px; }
+    .alur-item p { font-size: 1rem; line-height: 1.55; }
+    /* 231 x (1,1 - x)^2 - 24, x = pusat titik tiap kolom. */
+    .alur-item:nth-child(1) { margin-top: 246px; }
+    .alur-item:nth-child(2) { margin-top: 155px; }
+    .alur-item:nth-child(3) { margin-top: 83px; }
+    .alur-item:nth-child(4) { margin-top: 29px; }
+    .alur-item:nth-child(5) { margin-top: -6px; }
   }
 </style>

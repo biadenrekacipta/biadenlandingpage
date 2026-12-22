@@ -20,13 +20,6 @@ const isi = await Promise.all(
       src: (await getImage({ src: gambar(`lembar/${j.id}.webp`), width: 1400, format: 'webp', quality: 70 })).src,
     })),
 );
-/** Bidang ilmu dibagi `baris` baris yang panjangnya paling seimbang. */
-const bagi = (teks: string, baris: number): string[] => {
-  if (baris === 1) return [teks];
-  const kata = teks.split(' ');
-  const calon = kata.slice(1).map((_, i) => [kata.slice(0, i + 1).join(' '), kata.slice(i + 1).join(' ')]);
-  return calon.sort((x, y) => Math.max(...x.map((t) => t.length)) - Math.max(...y.map((t) => t.length)))[0] ?? [teks];
-};
 // ponytail: dua SVG (rebah dan tegak), satu selalu display:none sehingga tautannya tidak ganda bagi pembaca layar.
 // Berkas fotonya sama. Satu SVG butuh properti CSS `d`, yang belum ada di semua Safari.
 const kipas = [
@@ -69,7 +62,7 @@ const badges = legalitasTampil((await getCollection('legalitas')).map((e) => e.d
       </defs>
       {k.bilah.map((b, i) => <g class={`bilah bilah-${k.bilah.length - i}`}><path class={`buka b-${b.warna}`} d={b.d} /></g>)}
       {k.isi.map((l) => (
-        <a class={`lembar l-${l.id}`} href={l.href} target="_blank" rel="noopener noreferrer" aria-label={`${l.singkat}, ${l.ilmu}. Ajukan naskah di situs jurnal (tab baru)`} data-umami-event={`lembar-${l.id}`}>
+        <a class={`lembar l-${l.id}`} href={l.href} target="_blank" rel="noopener noreferrer" aria-label={`${l.singkat} ${l.ilmu}. Ajukan naskah di situs jurnal (tab baru)`}>
           {/* Bidang sentuh diam di tempat, jadi lembar yang bergerak tidak lepas dari kursor di tepinya. */}
           <path class="sentuh" d={l.bentuk} />
           <g class="gerak"><g class="buka">
@@ -79,9 +72,9 @@ const badges = legalitasTampil((await getCollection('legalitas')).map((e) => e.d
               <path class="pekat" d={l.bentuk} fill={`url(#pekat-${l.kunci})`} />
               <path class="tepi" d={l.bentuk} />
             </g>
-            <text class="nama"><textPath href={`#nama-${l.kunci}`} startOffset={l.mulai}>{l.singkat}</textPath></text>
-            {bagi(l.ilmu, l.bidang.length).map((t, i) => (
-              <text class="ilmu"><textPath href={`#bidang-${l.kunci}-${i}`} startOffset={l.mulaiBidang}>{t}</textPath></text>
+            <text class="nama"><textPath href={`#nama-${l.kunci}`} startOffset={l.mulai}>{l.singkat}</textPath></text>{' '}
+            {l.bidang.map((_, i) => (
+              <text class="ilmu"><textPath href={`#bidang-${l.kunci}-${i}`} startOffset={l.mulaiBidang}>{l.ilmu}</textPath></text>
             ))}
           </g></g>
         </a>
@@ -113,8 +106,7 @@ const badges = legalitasTampil((await getCollection('legalitas')).map((e) => e.d
   .tepi { fill: none; }
   .nama { fill: #fff; font-weight: 750; font-size: 92px; letter-spacing: -0.03em; }
   .ilmu { fill: #fff; font-weight: 550; font-size: 23px; }
-  .k-tegak .nama { font-size: 98px; }
-  .k-tegak .ilmu { font-size: 36px; }
+  .k-tegak .nama { font-size: 110px; }
 
   /* Kipas membuka sekali saat muat: tiap lembar berputar di titik punggung dari tumpukan tertutup. */
   .buka { animation: buka 900ms var(--lepas) backwards; }
@@ -127,7 +119,7 @@ const badges = legalitasTampil((await getCollection('legalitas')).map((e) => e.d
 
   /* Lembar yang ditunjuk membuka sedikit di titik punggung; dua lainnya merapat memberi ruang. */
   .lembar:focus-visible .tepi { stroke: var(--emas); stroke-width: 18; }
-  .kipas:has(.l-bitechnos:is(:hover, :focus-visible)) .l-bitechnos .gerak { transform: rotate(-1.5deg) scale(1.04); }
+  .kipas:has(.l-bitechnos:is(:hover, :focus-visible)) .l-bitechnos .gerak { transform: rotate(-1.5deg) scale(1.02); }
   .kipas:has(.l-bitechnos:is(:hover, :focus-visible)) :is(.l-bedsocart .gerak, .l-beconex .gerak, .bilah-1, .bilah-2) { transform: rotate(1.6deg); }
   .kipas:has(.l-bedsocart:is(:hover, :focus-visible)) .l-bedsocart .gerak { transform: scale(1.05); }
   .kipas:has(.l-bedsocart:is(:hover, :focus-visible)) :is(.l-bitechnos .gerak, .bilah-2, .bilah-3) { transform: rotate(-1.6deg); }
@@ -137,15 +129,17 @@ const badges = legalitasTampil((await getCollection('legalitas')).map((e) => e.d
   .pekat { transition: opacity 420ms var(--lepas); }
   .lembar:is(:hover, :focus-visible) .pekat { opacity: 0.55; }
 
-  @media (min-width: 640px) {
-    .k-tegak { display: none; }
-    .k-lebar { display: block; width: 84%; margin-top: calc(16.3vw + 20px); }
-  }
-  @media (min-width: 960px) {
-    .hero { --tinggi: max(560px, calc(min(100svh, 860px) - var(--header-h))); height: var(--tinggi); }
+  @media (min-width: 768px) {
+    /* 96vw: di tablet tegak tinggi hero mengikuti lebar, supaya lembar tetap mencapai tepi atas. */
+    .hero { --tinggi: max(520px, calc(min(100svh, 860px, 96vw) - var(--header-h))); height: var(--tinggi); }
     .hero-teks { align-content: center; height: 100%; padding-top: 0; padding-bottom: 24px; }
     h1 { max-width: 5.6em; }
-    .hero-sum { max-width: min(34ch, 31vw); }
-    .k-lebar { position: absolute; bottom: 0; left: calc(var(--tepi) + min(36vw, 460px)); width: min(69.4vw, var(--tinggi) * 1.3); margin: 0; }
+    .hero-sum { max-width: min(34ch, 30vw); }
+    .k-tegak { display: none; }
+    .k-lebar { display: block; position: absolute; bottom: 0; left: calc(var(--tepi) + min(36vw, 460px)); width: min(69.4vw, var(--tinggi) * 1.27); }
+  }
+  @media (min-width: 768px) and (max-width: 959px) {
+    .ilmu { display: none; }
+    .hero-cta { display: grid; }
   }
 </style>

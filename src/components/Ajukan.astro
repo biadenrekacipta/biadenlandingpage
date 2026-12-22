@@ -23,12 +23,12 @@ const graph = jurnal.map((j) => ({
 <section id="ajukan" aria-labelledby="ajukan-title">
   <div class="wrap kepala">
     <h2 id="ajukan-title">Pilih jurnal untuk naskah Anda</h2>
-    <p>Naskah dikirim lewat situs jurnal yang dituju. Daftar akun di sana, baca panduan penulisnya, lalu unggah naskah DOCX.</p>
+    <p class="ajukan-lead">Naskah dikirim lewat situs jurnal yang dituju. Daftar akun di sana, baca panduan penulisnya, lalu unggah naskah DOCX.</p>
   </div>
   <ul class="panel">
     {jurnal.map((j) => (
       <li class={`kartu-jurnal p-${j.id}`}>
-        <svg class="bayang" viewBox={`0 0 ${LEMBAR_PANEL.lebar} ${LEMBAR_PANEL.tinggi}`} preserveAspectRatio="xMinYMax slice" aria-hidden="true" focusable="false"><path d={LEMBAR_PANEL.lembar.panel!.bentuk} /></svg>
+        <svg class="bayang" viewBox={`0 0 ${LEMBAR_PANEL.lebar} ${LEMBAR_PANEL.tinggi}`} preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false"><path d={LEMBAR_PANEL.lembar.panel!.bentuk} /></svg>
         {j.logo && <span class="plat"><Gambar src={j.logo} alt={`Logo ${j.singkat}`} width={106} height={64} fit="contain" /></span>}
         <h3>{j.singkat}{j.sub && <><span class="sr">: </span><span class="sub" lang="en">{j.sub}</span></>}</h3>
         <p class="cakupan">{j.ringkasan}</p>
@@ -56,13 +56,14 @@ const graph = jurnal.map((j) => ({
   .p-beconex { --j: var(--j-beconex); }
   .p-bedsocart { --j: var(--j-bedsocart); }
   .p-bitechnos { --j: var(--j-bitechnos); }
-  .bayang { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; fill: #000; opacity: 0.2; }
+  /* Lembar gelap kecil di sudut kanan bawah, di luar jalur teks; sisanya terpotong tepi panel. */
+  .bayang { position: absolute; overflow: visible; right: 0; bottom: 0; z-index: -1; width: 28%; height: 190px; fill: #000; opacity: 0.2; }
   /* Plat logo menggantung dari tepi atas panel seperti pita pembatas buku. */
   .plat { justify-self: start; display: grid; place-items: center; width: 138px; height: 104px; background: #fff; border-radius: 0 0 6px 6px; }
   .plat :global(img) { display: block; width: 106px; height: 64px; object-fit: contain; }
   h3 { margin-top: 32px; font-size: clamp(2rem, 3vw, 2.75rem); font-weight: 750; line-height: 1; letter-spacing: -0.03em; }
-  .sub { display: block; margin-top: 12px; max-width: 26ch; font-size: 1.25rem; font-weight: 550; line-height: 1.25; letter-spacing: -0.005em; }
-  .cakupan { margin-top: 16px; max-width: 44ch; }
+  .sub { display: block; margin-top: 12px; max-width: 26ch; text-wrap: pretty; font-size: 1.25rem; font-weight: 550; line-height: 1.25; letter-spacing: -0.005em; }
+  .cakupan { margin-top: 16px; max-width: 38ch; }
   .aksi { display: grid; justify-items: start; margin-top: 28px; }
   .aksi a { display: inline-flex; align-items: center; min-height: 44px; }
   .aksi .ajukan { min-height: 52px; margin-bottom: 8px; padding: 0 24px; border-radius: 6px; background: #fff; color: var(--j); font-weight: 650; text-decoration: none; transition: box-shadow 180ms; }
@@ -70,12 +71,15 @@ const graph = jurnal.map((j) => ({
   .aksi .ajukan:hover { text-decoration: underline; text-decoration-thickness: 2px; }
   .aksi a:focus-visible { outline-color: #fff; }
   .ragu { padding-block: 28px 32px; font-size: 1.125rem; }
-  .ragu a { display: inline-flex; align-items: center; min-height: 44px; margin-left: 4px; color: var(--marun); font-weight: 650; }
+  .ragu a { display: inline-block; padding-block: 10px; margin-block: -10px; color: var(--marun); font-weight: 650; }
   @media (min-width: 960px) {
     .kepala { grid-template-columns: 7fr 5fr; column-gap: 48px; align-items: end; padding-block: 96px 56px; }
     .panel { display: flex; min-height: 520px; }
     .kartu-jurnal { grid-template-rows: auto auto 1fr auto; padding-inline: clamp(28px, 3.4vw, 56px); transition: flex-grow 420ms var(--lepas); }
     .kartu-jurnal:first-child { padding-left: var(--tepi); }
-    .kartu-jurnal:hover, .kartu-jurnal:focus-within { flex-grow: 1.12; }
+  }
+  /* Di bawah 1280px teks panel ikut membungkus ulang saat melebar, jadi panel diam. */
+  @media (min-width: 1280px) {
+    .kartu-jurnal:hover, .kartu-jurnal:focus-within { flex-grow: 1.1; }
   }
 </style>

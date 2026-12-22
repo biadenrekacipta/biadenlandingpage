@@ -1,16 +1,19 @@
 ---
-import Base from '../layouts/Base.astro';
+import HalamanPesan from '../components/HalamanPesan.astro';
 ---
-<Base title="Halaman tidak ditemukan" description="Halaman yang Anda cari tidak ada. Kembali ke beranda atau buka salah satu bagian utama." noindex>
-  <div class="wrap">
-    <h1>Halaman tidak ditemukan</h1>
-    <p>Alamat yang Anda buka tidak ada atau sudah dipindah.</p>
-    <ul>
-      <li><a href="/">Kembali ke beranda</a></li>
-      <li><a href="/#profil">Profil penerbit</a></li>
-      <li><a href="/#alur">Alur terbit</a></li>
-      <li><a href="/#ajukan">Ajukan naskah</a></li>
-      <li><a href="/#tanya">Tanya CS</a></li>
-    </ul>
-  </div>
-</Base>
+<HalamanPesan title="Halaman tidak ditemukan" description="Halaman yang Anda cari tidak ada. Kembali ke beranda atau buka salah satu bagian utama.">
+  <h1>Halaman tidak ditemukan</h1>
+  <p class="lead">Alamat yang Anda buka tidak ada atau sudah dipindah. Mungkin Anda mencari salah satu bagian ini.</p>
+  <ul>
+    <li><a href="/#ajukan">Pilih jurnal dan ajukan naskah</a></li>
+    <li><a href="/#alur">Alur terbit dan syarat artikel</a></li>
+    <li><a href="/#profil">Tentang penerbit</a></li>
+    <li><a href="/#tanya">Tanya CS</a></li>
+  </ul>
+  <a class="tombol" href="/">Kembali ke beranda</a>
+</HalamanPesan>
+<style>
+  ul { list-style: none; margin: 0; padding: 0; }
+  li a { display: inline-flex; align-items: center; min-height: 48px; font-size: 1.1875rem; font-weight: 650; color: var(--marun); }
+  li a:hover { color: var(--marun-tua); text-decoration-thickness: 2px; }
+</style>

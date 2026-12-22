@@ -1,77 +1,103 @@
 ---
 import { getEntry, getCollection } from 'astro:content';
 import { legalitasTampil } from '../lib/visible';
-import Kontak from './Kontak.astro';
-import TigaSampul from './TigaSampul.astro';
-// FR-5, FR-7, FR-8: profil, kontak, dan angka klaim dari site.json.
+import { LAMBANG } from '../lib/logo';
+import TepiBusur from './TepiBusur.astro';
+// FR-5, FR-8: profil, visi, misi, komitmen, dan angka klaim dari site.json.
 // BR-3: klaim hanya tampil bila sumber terisi (skema zod juga menggagalkan build tanpa sumber).
 const site = (await getEntry('site', 'site'))!.data;
 const klaim = site.klaimAngka.filter((k) => k.sumber.trim() !== '');
 // FR-6, BR-1: legalitas tampil hanya bila terverifikasi dan nilai terisi; 0 item = blok hilang + peringatan (BR-6).
 const legal = legalitasTampil((await getCollection('legalitas')).map((e) => e.data));
 if (legal.length === 0) console.warn('[BR-6] Profil: tidak ada legalitas terverifikasi, blok legalitas disembunyikan.');
+const semboyan = site.tagline.split(/,\s*/);
 ---
 <section id="profil" aria-labelledby="profil-title">
-  <div class="profil-teks">
-    <p class="lbl" data-rv>Profil</p>
-    <h2 id="profil-title" data-rv>Tentang {site.nama}</h2>
-    <p class="profil-lead" data-rv>{site.profil}</p>
-    <div class="profil-kontak" data-rv>
-      <p class="lbl">Kontak resmi</p>
-      <Kontak />
+  <TepiBusur />
+  <div class="isi">
+    <svg class="lambang" viewBox={LAMBANG.viewBox} aria-hidden="true" focusable="false">
+      <path fill="#FFFFFF" fill-rule="evenodd" d={LAMBANG.marun} />
+      <path fill="#D8AA55" d={LAMBANG.emas} />
+    </svg>
+    <div class="pembuka">
+      <h2 id="profil-title">Tentang {site.nama}</h2>
+      <p class="profil-lead">{site.profil}</p>
+      <p class="semboyan" lang="en">{semboyan.map((s, i) => <><span>{s}{i < semboyan.length - 1 && ','}</span>{' '}</>)}</p>
     </div>
-  </div>
-  <div class="profil-art" data-rv><TigaSampul /></div>
-  {legal.length > 0 && (
-    <div class="legal">
-      <h3 class="lbl">Legalitas terverifikasi</h3>
-      <ul class="legal-list">
-        {legal.map((l) => (
-          <li class="legal-item">
-            <span class="lbl">{l.label}</span>
-            <span class="legal-nilai">{l.nilai}</span>
-            {l.buktiUrl && l.buktiUrl !== '[verify]' && (
-              <a href={l.buktiUrl} target="_blank" rel="noopener noreferrer">Lihat bukti<span class="sr"> {l.label} (tab baru)</span></a>
-            )}
-          </li>
+    <div class="arah">
+      <div class="visi">
+        <h3>Visi</h3>
+        <p>{site.visi}</p>
+      </div>
+      <div>
+        <h3>Misi</h3>
+        <ul>{site.misi.map((m) => <li>{m}</li>)}</ul>
+      </div>
+      <div>
+        <h3>Komitmen pada naskah Anda</h3>
+        <ul>{site.komitmen.map((m) => <li>{m}</li>)}</ul>
+      </div>
+    </div>
+    {legal.length > 0 && (
+      <div class="legal">
+        <h3>Legalitas terverifikasi</h3>
+        <ul class="legal-list">
+          {legal.map((l) => (
+            <li class="legal-item">
+              <strong>{l.label}</strong>
+              <span>{l.nilai}</span>
+              {l.buktiUrl && l.buktiUrl !== '[verify]' && (
+                <a href={l.buktiUrl} target="_blank" rel="noopener noreferrer">Lihat bukti<span class="sr"> {l.label} (tab baru)</span></a>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+    {klaim.length > 0 && (
+      <dl class="klaim">
+        {klaim.map((k) => (
+          <div class="klaim-item">
+            <dt>{k.label}</dt>
+            <dd class="klaim-nilai">{k.nilai}</dd>
+            <dd class="klaim-sumber">Sumber: {k.sumber}</dd>
+          </div>
         ))}
-      </ul>
-    </div>
-  )}
-  {klaim.length > 0 && (
-    <dl class="klaim">
-      {klaim.map((k) => (
-        <div class="klaim-item">
-          <dt class="lbl">{k.label}</dt>
-          <dd class="klaim-nilai">{k.nilai}</dd>
-          <dd class="klaim-sumber">Sumber: {k.sumber}</dd>
-        </div>
-      ))}
-    </dl>
-  )}
+      </dl>
+    )}
+  </div>
 </section>
 <style>
-  section { padding: 48px 0; border-top: 1px solid var(--rule); display: grid; gap: var(--space-2); }
-  p { margin: 0; }
-  h2 { margin: 0; font-weight: 400; font-size: clamp(28px, 4.4vw, 56px); line-height: 1.05; letter-spacing: -0.02em; }
-  .profil-teks { display: grid; gap: var(--space-2); align-content: start; }
-  .profil-art { align-self: center; }
-  .profil-lead { max-width: 60ch; font-size: 19px; line-height: 1.5; }
-  .profil-kontak { display: grid; gap: var(--space-1); }
-  .legal { display: grid; gap: var(--space-1); }
-  .legal h3 { margin: 0; }
-  .legal-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
-  .legal-item { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); border-top: 1px solid var(--rule); padding-top: var(--space-1); }
+  #profil { color: var(--putih); }
+  /* Hanya sumbu x yang dipotong: lambang boleh naik ke bawah busur. */
+  .isi { position: relative; overflow-x: clip; display: grid; gap: clamp(56px, 7vw, 96px); padding: 24px var(--tepi) clamp(72px, 9vw, 128px); background: var(--marun-tua); }
+  h2, h3 { color: var(--putih); }
+  .pembuka { position: relative; display: grid; gap: 24px; }
+  .profil-lead { max-width: 52ch; font-size: 1.1875rem; }
+  .semboyan { display: grid; margin-top: 16px; color: var(--emas); font-size: clamp(1.625rem, 3.4vw, 3rem); font-weight: 650; line-height: 1.12; letter-spacing: -0.025em; }
+  /* Lambang logo besar, terpotong tepi kanan: satu-satunya hiasan bidang ini. */
+  .lambang { position: absolute; }
+  .arah { position: relative; display: grid; gap: 40px; }
+  .arah > div { display: grid; gap: 16px; align-content: start; }
+  .visi p { font-size: 1.1875rem; line-height: 1.5; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .arah li { padding-top: 14px; border-top: 1px solid rgb(255 255 255 / 0.22); }
+  .arah li:first-child { padding-top: 0; border-top: 0; }
+  .legal { display: grid; gap: 16px; }
+  .legal-item { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; }
   .legal-item a { display: inline-flex; align-items: center; min-height: 44px; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .klaim { display: grid; gap: var(--space-2); margin: var(--space-1) 0 0; }
-  .klaim-item { border-top: 1px solid var(--rule); padding-top: var(--space-1); display: grid; gap: 4px; }
+  .klaim { display: grid; gap: 24px; margin: 0; }
   .klaim-item dd { margin: 0; }
-  .klaim-nilai { font-size: 32px; line-height: 1.1; }
-  .klaim-sumber { font-size: 15px; color: var(--muted); }
-  @media (min-width: 768px) {
-    section { padding: 96px 0; grid-template-columns: 1.1fr 0.9fr; column-gap: var(--space-4); }
-    .legal, .klaim { grid-column: 1 / -1; }
+  .klaim-nilai { font-size: 2rem; font-weight: 700; line-height: 1.1; }
+  #profil :focus-visible { outline-color: var(--emas); }
+  @media (max-width: 959px) {
+    .lambang { position: static; width: 132px; height: auto; margin-bottom: -24px; }
+  }
+  @media (min-width: 960px) {
+    .isi { padding-top: 40px; }
+    .pembuka { max-width: 58%; }
+    .lambang { right: max(-150px, calc(var(--tepi) - 210px)); top: -72px; width: min(43vw, 590px); height: auto; }
+    .arah { grid-template-columns: 1fr 1fr 1fr; gap: 56px; }
     .klaim { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
   }
 </style>

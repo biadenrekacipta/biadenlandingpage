@@ -9,8 +9,7 @@ const adaMitra = (await getCollection('mitra')).length > 0;
 if (daftar.length === 0) console.warn('[BR-6] Testimoni: tidak ada item berizin' + (adaMitra ? '' : ', section disembunyikan'));
 ---
 {(daftar.length > 0 || adaMitra) && (
-<section id="testimoni" aria-labelledby="testimoni-title">
-  <p class="lbl">Testimoni</p>
+<section id="testimoni" class="bagian" aria-labelledby="testimoni-title">
   <h2 id="testimoni-title">{daftar.length > 0 ? 'Kata penulis kami' : 'Mitra dan institusi'}</h2>
   {daftar.length > 0 && (
   <ul class="testi-list">
@@ -32,19 +31,15 @@ if (daftar.length === 0) console.warn('[BR-6] Testimoni: tidak ada item berizin'
 </section>
 )}
 <style>
-  section { padding: 48px 0; border-top: 1px solid var(--rule); display: grid; gap: var(--space-2); }
-  p { margin: 0; }
-  h2 { margin: 0; font-weight: 400; font-size: clamp(28px, 4.4vw, 56px); line-height: 1.05; letter-spacing: -0.02em; }
-  .testi-list { list-style: none; margin: var(--space-1) 0 0; padding: 0; display: grid; gap: var(--space-3); }
-  .testi { border-top: 1px solid var(--rule); padding-top: var(--space-2); }
-  figure { margin: 0; display: grid; gap: var(--space-2); }
-  blockquote { margin: 0; font-size: 22px; line-height: 1.4; max-width: 60ch; font-style: italic; }
-  figcaption { display: grid; grid-template-columns: auto 1fr; column-gap: var(--space-2); align-items: center; }
-  figcaption img { grid-row: span 2; width: 64px; height: 64px; object-fit: cover; border: 1px solid var(--rule); }
-  .testi-nama { font-family: var(--sans); font-weight: 600; font-size: 16px; }
-  .testi-peran { color: var(--muted); font-size: 15px; }
+  #testimoni { display: grid; gap: 40px; }
+  .testi-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 48px; }
+  figure { margin: 0; display: grid; gap: 20px; }
+  blockquote { margin: 0; max-width: 40ch; font-size: clamp(1.25rem, 1.8vw, 1.5rem); font-weight: 550; line-height: 1.4; letter-spacing: -0.01em; color: var(--marun-tua); }
+  figcaption { display: grid; grid-template-columns: auto 1fr; column-gap: 16px; align-items: center; }
+  figcaption :global(img) { grid-row: span 2; width: 64px; height: 64px; object-fit: cover; border-radius: 50%; }
+  .testi-nama { font-weight: 650; }
+  .testi-peran { color: var(--tinta-2); font-size: 0.9375rem; }
   @media (min-width: 768px) {
-    section { padding: 96px 0; }
-    .testi-list { grid-template-columns: repeat(2, 1fr); gap: var(--space-4) var(--space-3); }
+    .testi-list { grid-template-columns: repeat(2, 1fr); gap: 64px 48px; }
   }
 </style>

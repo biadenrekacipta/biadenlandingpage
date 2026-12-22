@@ -1,0 +1,89 @@
+---
+import Kontak from './Kontak.astro';
+// FR-13, FR-17, FR-18, BR-7 (keputusan 2026-12-17): form Tanya CS tanpa JS, validasi HTML5 native.
+// Naskah diajukan lewat OJS tiap jurnal (#ajukan), bukan lewat form ini.
+// FR-14, SEC-1: form POST ke endpoint situs sendiri (src/pages/api/kirim.ts), honeypot botcheck.
+import { TOPIK, POLA_WA } from '../lib/pengajuan.ts';
+---
+<section id="tanya" class="bagian" aria-labelledby="tanya-title">
+    <aside class="langsung">
+      <h2 id="tanya-title">Tanya CS sebelum mengirim naskah</h2>
+      <p class="tanya-lead">Tanyakan biaya, jadwal, atau jurnal yang cocok untuk naskah Anda. Naskahnya diajukan lewat <a href="#ajukan">situs jurnal yang dituju</a>.</p>
+      <Kontak besar />
+    </aside>
+    <form class="tanya-form" action="/api/kirim/" method="POST">
+      <p class="hp" aria-hidden="true">
+        <label>Jangan diisi <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" /></label>
+      </p>
+
+      <div class="field">
+        <label for="nama">Nama</label>
+        <input id="nama" name="nama" type="text" required minlength="2" maxlength="100" autocomplete="name" />
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" required autocomplete="email" />
+      </div>
+      <div class="field">
+        <label for="whatsapp">WhatsApp <span class="opsi">(opsional)</span></label>
+        <input id="whatsapp" name="whatsapp" type="tel" pattern={POLA_WA} maxlength="20" autocomplete="tel" aria-describedby="wa-bantuan" />
+        <p id="wa-bantuan" class="bantuan">Isi bila ingin dibalas lewat WhatsApp.</p>
+      </div>
+      <div class="field">
+        <label for="topik">Topik</label>
+        <select id="topik" name="topik" required>
+          <option value="" selected disabled>Pilih topik</option>
+          {TOPIK.map((t) => <option value={t}>{t}</option>)}
+        </select>
+      </div>
+      <div class="field lebar">
+        <label for="pesan">Pertanyaan</label>
+        <textarea id="pesan" name="pesan" required minlength="20" maxlength="1000" rows="6"></textarea>
+      </div>
+      <div class="setuju">
+        <input id="persetujuan" name="persetujuan" type="checkbox" value="ya" required />
+        <label for="persetujuan">Saya setuju data saya diproses sesuai <a href="/kebijakan-privasi/">kebijakan privasi</a>.</label>
+      </div>
+      <button class="tombol" type="submit">Kirim pertanyaan</button>
+    </form>
+</section>
+<style>
+  #tanya { display: grid; gap: 48px; background: var(--marun-pucat); }
+  .langsung { display: grid; gap: 24px; align-content: start; }
+  .tanya-lead { max-width: 44ch; font-size: 1.125rem; }
+  .tanya-form { position: relative; display: grid; gap: 24px 20px; }
+  .field { display: grid; gap: 8px; align-content: start; }
+  label { font-weight: 600; font-size: 1rem; line-height: 1.4; }
+  .opsi { font-weight: 450; color: var(--tinta-2); }
+  input:not([type='checkbox']), select, textarea {
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 14px;
+    font: inherit;
+    line-height: 1.5;
+    color: var(--tinta);
+    background-color: var(--putih);
+    border: 1px solid #9c7f84; /* 3,5:1 di atas putih */
+    border-radius: 6px;
+    caret-color: var(--marun);
+  }
+  input:not([type='checkbox']):hover, select:hover, textarea:hover { border-color: var(--marun); }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 0; }
+  textarea { resize: vertical; }
+  .bantuan { font-size: 0.9375rem; color: var(--tinta-2); }
+  .setuju { display: flex; gap: 14px; align-items: flex-start; }
+  .setuju input { width: 24px; height: 24px; margin: 10px 0 0; flex: none; accent-color: var(--marun); }
+  .setuju label { padding-block: 10px; font-weight: 450; }
+  /* Tautan inline di dalam label: area sentuh 44px tanpa mengubah tinggi baris (EC-1.9). */
+  .setuju label a { display: inline-block; padding-block: 14px; margin-block: -14px; }
+  /* Honeypot disembunyikan dari pengguna dan pembaca layar; bot tetap mengisinya (SEC-1). */
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .tombol { justify-self: start; font: inherit; font-weight: 650; cursor: pointer; }
+  @media (min-width: 600px) {
+    .tanya-form { grid-template-columns: 1fr 1fr; }
+    .lebar, .setuju, .tombol { grid-column: 1 / -1; }
+  }
+  @media (min-width: 960px) {
+    #tanya { grid-template-columns: 5fr 7fr; gap: 80px; }
+  }
+</style>

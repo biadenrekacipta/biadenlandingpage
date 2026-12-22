@@ -27,6 +27,39 @@ Pemilik meminta landing ringkas, soft selling, dan lebih visual. Alasan: biaya d
 - ISSN, lisensi CC BY 4.0, dan dewan redaksi tidak ditampilkan sampai pemilik memfinalkan.
 - Visual: halaman memakai satu bahasa visual dengan `docs/design-reference.md` (lihat catatan di sana). Gambar buatan sendiri berupa SVG lokal.
 
+## Keputusan 2026-12-17 (menggantikan bagian lain yang bertentangan)
+
+Pemilik memutuskan jalur pengajuan naskah dan menyamakan landing dengan tiga situs jurnal (audit Z-48, Z-49, Z-29, Z-74).
+- [FR-1] (diubah) Urutan di layar sama dengan urutan DOM: hero dulu, baru rak jurnal. CTA "Ajukan Naskah" menuju `#ajukan` dan terlihat tanpa scroll di 1440×900, 375×812, dan 360×640 ([FR-4]).
+- [FR-13] (diganti) The system shall memisahkan dua jalur:
+  - Pengajuan naskah: section `#ajukan` berisi pilihan tiga jurnal dari `jurnal.json`; tiap jurnal menaut ke `<link>about/submissions` di OJS-nya. Landing tidak menerima naskah atau tautan naskah. CTA "Ajukan Naskah" di hero, header, dan penutup menuju `#ajukan`; sheet detail rak menaut langsung ke halaman submissions jurnal yang dibuka.
+  - Pertanyaan: section `#tanya` berisi form "Tanya CS" (biaya, jadwal, pilih jurnal, buku). Endpoint `/api/kirim/`, honeypot, rate limit, batas body, dan persetujuan tidak berubah.
+- [BR-7] (diganti) Field form Tanya CS. Wajib: `nama` (2–100), `email` (format email), `topik` (select: Biaya, Jadwal terbit, Memilih jurnal, Penerbitan buku, Lainnya), `pesan` (20–1000), `persetujuan` (checkbox). Opsional: `whatsapp` (8–20 karakter: angka, spasi, `+`, `-`, tanda kurung). Field lain diabaikan dan tidak masuk email.
+- [BR-8], [SEC-2] (diubah) Tidak ada `link_naskah`. Form tidak meminta tautan apa pun; nilai `link_naskah` yang dikirim paksa tidak masuk email.
+- [FR-15] (diganti) `/terima-kasih/` menyatakan pertanyaan terkirim, bahwa naskah belum diajukan lewat form ini, dan menaut ke `/#ajukan`.
+- [FR-18] tetap: email dan WhatsApp tampil di samping form Tanya CS.
+- [FR-19], [FR-20], [FR-21], [FR-23] (diubah) Kartu jurnal dirender di `#ajukan` (logo, nama, bidang, ringkasan, tautan ajukan, tautan situs jurnal). Section `#katalog` hanya untuk buku dan tersembunyi selama `buku.json` kosong ([BR-6]). JSON-LD `Periodical` dibangun dari daftar kartu yang sama.
+- Judul dan meta TETAP "Penerbit Buku dan Jurnal Akademik". Kata "buku" tidak dihapus.
+- Status jurnal `terbit` di `jurnal.json` ditampilkan sebagai "Menerima naskah"; belum ada edisi terbit.
+- Klaim "hak cipta naskah tetap pada penulis" tidak ditayangkan sampai pemilik memfinalkan hak cipta dan lisensi.
+- Urutan jurnal mengikuti situs jurnal (footer OJS): BECONEX, BEDSOCART, BITECHNOS. Warna dan logo jurnal mengikuti `_brand/` dan token tema OJS masing-masing (lihat `docs/design-reference.md`, Keputusan 2026-12-17).
+- Endpoint `/_image` runtime dimatikan (404): semua gambar dioptimasi saat build. Menutup jalur advisori GHSA-r3h5-4585-7x3w sampai `astro` bisa naik ke >= 7.4.7 (butuh Node >= 22.23.4 di hosting).
+- Metrik konversi [BR-14]: kunjungan `/terima-kasih/` kini mengukur pertanyaan ke CS. Pengajuan naskah dihitung di OJS, bukan di landing.
+
+## Keputusan 2026-12-22 (menggantikan bagian lain yang bertentangan)
+
+Pemilik menolak UI lama dan menyerahkan art direction. Arah baru "Lembar terbuka" ada di `docs/design-reference.md` dan menggantikan referensi lama (Leon Vasari) untuk [GR-12].
+- [FR-1] (diubah) `h1` = `judul` di `site.json`, kalimat pendukung = `ringkasan`. `tagline` resmi (bahasa Inggris) pindah ke `#profil`. CTA hero: "Ajukan naskah" (`#ajukan`) dan "Tanya CS" (`#tanya`). [FR-4] tetap.
+- Hero memuat kipas tiga lembar; tiap lembar tautan ke `<link>about/submissions` jurnalnya, dengan nama aksesibel berisi nama dan bidang. Rak jurnal, dialog detail, label "Menerima naskah", kursor, dan reveal scroll dihapus.
+- [FR-2] (diubah) Menu: Jurnal, Alur, Tentang, (Katalog, Testimoni bila ada isi), FAQ, Tanya CS. Di desktop "Tanya CS" tidak masuk baris menu karena sudah menjadi tombol hero. Urutan halaman sama dengan urutan menu.
+- [FR-7] (diubah) Kontak resmi (`Kontak.astro`) tampil di `#tanya` dan footer, dari `site.json`.
+- [FR-10] (diubah) Syarat artikel tampil terbuka sebagai daftar periksa, bukan `<details>`.
+- [FR-20], [FR-21] (diubah) Panel jurnal di `#ajukan`: logo, nama lengkap, cakupan (`ringkasan`), tautan "Ajukan ke <jurnal>", tautan situs, dan tautan template naskah (`template` di `jurnal.json`, opsional; URL di host jurnal). `bidang` tampil di lembar hero.
+- `#profil` memuat visi dan misi (terjemahan poster "Visi Misi PT Biaden Reka Cipta") dan `komitmen` (dari FAQ dan alur). NIB dan nomor AHU di poster itu TIDAK ditayangkan sampai pemilik mengonfirmasi.
+- Section "Kenapa Biadenrekacipta" dan CTA penutup dihapus; faktanya masuk `komitmen`. CTA "Ajukan naskah" ada di header, hero, alur, dan footer.
+- [TC-7] (diubah) Situs tidak lagi mengirim JavaScript sendiri. Script yang boleh ada hanya Umami dan JSON-LD.
+- Nama tampil: "PT Biaden Reka Cipta". Title tetap memuat "Penerbit Buku dan Jurnal Akademik".
+
 ## 2. Business Case & Go/No-Go
 
 Semua angka adalah estimasi. Tidak ada yang diberikan di brief, jadi semua `[verify]`.
@@ -341,7 +374,9 @@ Tidak ada tabel, skema, atau migrasi. Konten disimpan sebagai file JSON di `src/
 | Field | Tipe | Catatan |
 |---|---|---|
 | `nama` | string | "Biadenrekacipta" |
-| `tagline` | string | ≤ 90 karakter, isi hero |
+| `judul` | string | ≤ 60 karakter, `h1` beranda (keputusan 2026-12-22) |
+| `tagline` | string | ≤ 90 karakter, tampil di `#profil` |
+| `visi`, `misi`, `komitmen` | string, string[], string[] | isi `#profil` (keputusan 2026-12-22) |
 | `ringkasan` | string | 1 kalimat nilai |
 | `profil` | string | 2 kalimat faktual (siapa, menerbitkan apa, lokasi) |
 | `lokasi` | string | kota/alamat [verify] |
@@ -399,6 +434,7 @@ Tidak ada tabel, skema, atau migrasi. Konten disimpan sebagai file JSON di `src/
 | `ringkasan` | string | ≤ 200 karakter |
 | `sampul` | path | gambar + `alt` |
 | `link` | https url | situs jurnal |
+| `template` | https url? | template naskah .docx di host jurnal |
 | `status`, `unggulan`, `urutan` | seperti Book | |
 
 ### Testimonial (`testimoni.json`)

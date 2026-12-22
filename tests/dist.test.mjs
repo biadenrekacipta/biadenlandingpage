@@ -147,11 +147,15 @@ test('FR-16: sitemap tidak memuat /terima-kasih/', () => {
   for (const f of walk(dist, '.xml')) assert.ok(!readFileSync(f, 'utf8').includes('terima-kasih'), f);
 });
 
-test('FR-1 / SEO-6: beranda punya tepat satu h1, CTA utama, dan badge hero maks 3', () => {
+test('FR-1 / SEO-6 (2026-12-22): beranda punya tepat satu h1 = judul, CTA utama dan Tanya CS di hero, badge hero maks 3', () => {
   const html = readFileSync(join(dist, 'index.html'), 'utf8');
   assert.equal((html.match(/<h1\b/g) || []).length, 1);
-  assert.match(html, /<a [^>]*href="#ajukan"[^>]*data-umami-event="cta-ajukan"[^>]*>Ajukan Naskah<\/a>/);
-  assert.ok((html.match(/class="badge /g) || []).length <= 3);
+  assert.equal(/<h1[^>]*>([^<]*)<\/h1>/.exec(html)[1], esc(loadJson('site')[0].judul));
+  const hero = /<section class="hero"[\s\S]*?<\/section>/.exec(html)[0];
+  assert.match(hero, /<a [^>]*href="#ajukan"[^>]*data-umami-event="cta-ajukan"[^>]*>Ajukan naskah<\/a>/);
+  assert.match(hero, /<a [^>]*href="#tanya"[^>]*>Tanya CS<\/a>/);
+  const badge = /<ul class="badges"[\s\S]*?<\/ul>/.exec(hero)?.[0] ?? '';
+  assert.ok((badge.match(/<li\b/g) || []).length <= 3);
 });
 
 test('FR-2 / BUG-4: nav hanya berisi anchor ke section yang ada, menu mobile <details>, tanpa script', () => {
@@ -163,6 +167,8 @@ test('FR-2 / BUG-4: nav hanya berisi anchor ke section yang ada, menu mobile <de
   const ids = new Set([...html.matchAll(/<section[^>]*\sid="([^"]+)"/g)].map((m) => m[1]));
   const links = [...nav.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
   assert.ok(links.length > 0);
+  // Keputusan 2026-12-17: tombol header menuju pilihan jurnal.
+  assert.match(nav, /<a [^>]*class="tombol nav-cta"[^>]*href="#ajukan"[^>]*>Ajukan naskah<\/a>/);
   for (const id of links) assert.ok(ids.has(id), `nav menaut ke #${id} yang tidak ada`);
   // tiap section tampil punya link di nav
   for (const id of ids) assert.ok(links.includes(id), `section #${id} tidak ada di nav`);
@@ -184,10 +190,10 @@ test('FR-5: paragraf pembuka profil sama persis dengan site.profil', () => {
   assert.equal(lead, esc(loadJson('site')[0].profil));
 });
 
-test('FR-7 / GEO-5: kontak di profil dan footer identik (satu sumber site.json)', () => {
+test('FR-7 / GEO-5 (2026-12-22): kontak di #tanya dan footer identik (satu sumber site.json)', () => {
   const html = readFileSync(join(dist, 'index.html'), 'utf8');
   const kontak = [...html.matchAll(/<address class="kontak[^"]*"[^>]*>([\s\S]*?)<\/address>/g)].map((m) => m[1]);
-  assert.equal(kontak.length, 2, 'harus ada di profil dan footer');
+  assert.equal(kontak.length, 2, 'harus ada di tanya dan footer');
   assert.equal(kontak[0], kontak[1]);
   const s = loadJson('site')[0];
   for (const v of [s.email, s.whatsapp, s.lokasi].filter(Boolean)) assert.ok(kontak[0].includes(esc(v)), v);
@@ -231,7 +237,10 @@ test('FR-10 / FR-11: grup syarat (hanya yang berdata) sebagai h3 + ul tanpa scri
   const syarat = /<div class="syarat"[\s\S]*<\/section>/.exec(sec)?.[0] ?? '';
   assert.equal((syarat.match(/<h3[^>]*>[^<]+<\/h3>\s*<ul/g) || []).length, new Set(loadJson('syarat').map((x) => x.jenis)).size);
   assert.ok(!/<script/.test(syarat));
-  assert.match(syarat, /<a [^>]*class="btn lbl"[^>]*href="#ajukan"/);
+  assert.match(syarat, /<a [^>]*class="tombol"[^>]*href="#ajukan"/);
+  // Keputusan 2026-12-22: syarat terbuka, semua butir terbaca tanpa klik.
+  assert.ok(!/<details/.test(syarat));
+  for (const b of loadJson('syarat').flatMap((x) => x.butir)) assert.ok(syarat.includes(esc(b)), b);
 });
 
 // BR-12: SLA mengikuti site.json yang sedang dibangun (jalankan build dengan kedua kondisi untuk bukti penuh).
@@ -242,27 +251,24 @@ test('FR-12 / BR-12: teks "hari kerja" ada hanya bila slaBalasanHariKerja terisi
   else assert.ok(!html.includes('hari kerja'), 'teks SLA tidak boleh dirender saat null');
 });
 
-// t15 / BR-7 / SEC-2: atribut tiap field form, pattern link_naskah, persetujuan, jalur kontak.
+// t15 / BR-7 / SEC-2 (keputusan 2026-12-17): atribut tiap field form Tanya CS, persetujuan, jalur kontak.
 const formHtml = () => {
   const html = readFileSync(join(dist, 'index.html'), 'utf8');
-  const sec = /<section id="ajukan"[\s\S]*?<\/section>/.exec(html)?.[0];
-  assert.ok(sec, 'section ajukan tidak ada');
+  const sec = /<section id="tanya"[\s\S]*?<\/section>/.exec(html)?.[0];
+  assert.ok(sec, 'section tanya tidak ada');
   return sec;
 };
 const tagOf = (sec, name) => new RegExp(String.raw`<(input|select|textarea)\b[^>]*\bname="${name}"[^>]*>`).exec(sec)?.[0];
 const attr = (tag, a) => new RegExp(String.raw`\s${a}(?:="([^"]*)")?(?=[\s>/])`).exec(tag)?.[1] ?? (new RegExp(String.raw`\s${a}(?=[\s>/])`).test(tag) ? '' : undefined);
 
-test('FR-13 / BR-7: atribut required/minlength/maxlength tiap field', () => {
+test('FR-13 / BR-7: atribut required/minlength/maxlength tiap field, tanpa field lain', () => {
   const sec = formHtml();
   const spek = {
     nama: { required: true, minlength: '2', maxlength: '100' },
     email: { required: true, type: 'email' },
-    peran: { required: true },
-    jenis: { required: true },
-    judul_atau_topik: { required: true, minlength: '3', maxlength: '200' },
+    whatsapp: { required: false, maxlength: '20', type: 'tel' },
+    topik: { required: true },
     pesan: { required: true, minlength: '20', maxlength: '1000' },
-    institusi: { required: false, maxlength: '150' },
-    link_naskah: { required: false, maxlength: '500', type: 'url' },
     persetujuan: { required: true, type: 'checkbox' },
   };
   for (const [name, s] of Object.entries(spek)) {
@@ -272,22 +278,25 @@ test('FR-13 / BR-7: atribut required/minlength/maxlength tiap field', () => {
     for (const k of ['minlength', 'maxlength', 'type']) if (s[k]) assert.equal(attr(tag, k), s[k], `${name} ${k}`);
     assert.ok(new RegExp(String.raw`<label[^>]*\bfor="${name}"`).test(sec), `${name} tanpa label`);
   }
-  for (const [name, opsi] of [['peran', ['Mahasiswa', 'Dosen', 'Peneliti', 'Penulis umum', 'Lainnya']], ['jenis', ['Ajukan naskah buku', 'Ajukan artikel jurnal', 'Pertanyaan umum']]]) {
-    const sel = new RegExp(String.raw`<select[^>]*name="${name}"[\s\S]*?</select>`).exec(sec)[0];
-    const vals = [...sel.matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]);
-    assert.deepEqual(vals, opsi);
-  }
+  const nama = [...sec.matchAll(/<(?:input|select|textarea)\b[^>]*\bname="([^"]+)"/g)].map((m) => m[1]).sort();
+  assert.deepEqual(nama, ['botcheck', ...Object.keys(spek)].sort());
+  const sel = /<select[^>]*name="topik"[\s\S]*?<\/select>/.exec(sec)[0];
+  const vals = [...sel.matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(vals, ['Biaya', 'Jadwal terbit', 'Memilih jurnal', 'Penerbitan buku', 'Lainnya']);
   assert.ok(!/<script/.test(sec), 'form tanpa JavaScript');
 });
 
-test('SEC-2 / BR-8: pattern link_naskah menolak javascript: dan http://, menerima https://x.id/a', () => {
-  const tag = tagOf(formHtml(), 'link_naskah');
-  const pat = attr(tag, 'pattern');
-  assert.equal(pat, 'https://.*');
-  const re = new RegExp(String.raw`^(?:${pat})$`, 'v'); // pattern HTML dianchor penuh
+test('SEC-2 / BR-8: form tidak meminta tautan atau berkas; pattern whatsapp menolak tautan', () => {
+  const sec = formHtml();
+  for (const n of ['link_naskah', 'link', 'url', 'naskah']) assert.ok(!tagOf(sec, n), `tidak boleh ada field ${n}`);
+  assert.ok(!/type="(url|file)"/.test(sec));
+  const pat = attr(tagOf(sec, 'whatsapp'), 'pattern');
+  assert.equal(pat, String.raw`[0-9+\(\)\- ]{8,20}`);
+  const re = new RegExp(String.raw`^(?:${pat})$`, 'v'); // pattern HTML dianchor penuh, flag v
   assert.ok(!re.test('javascript:alert(1)'));
-  assert.ok(!re.test('http://x.id'));
-  assert.ok(re.test('https://x.id/a'));
+  assert.ok(!re.test('https://x.id/a'));
+  assert.ok(re.test('+62 859-3454-2215'));
+  assert.ok(re.test('(021) 5551234'));
 });
 
 test('FR-17 / SEC-6: persetujuan menaut ke /kebijakan-privasi/', () => {
@@ -331,10 +340,12 @@ test('FR-16: /terima-kasih/ noindex dan tidak ada di sitemap', () => {
   assert.match(tkHtml(), /<meta name="robots" content="noindex"\s*\/?>/);
   for (const f of readdirSync(dist).filter((n) => /^sitemap.*\.xml$/.test(n))) assert.ok(!readFileSync(join(dist, f), 'utf8').includes('terima-kasih'), f);
 });
-test('FR-15: langkah berikutnya diambil dari tahap 2 alur.json, link kembali ke beranda', () => {
-  const t2 = loadJson('alur').find((t) => t.nomor === 2);
+test('FR-15 (2026-12-17): /terima-kasih/ menyatakan naskah belum diajukan, menaut ke pilihan jurnal dan beranda', () => {
   const html = tkHtml();
-  assert.ok(html.includes(t2.judul) && html.includes(t2.deskripsi));
+  assert.ok(html.includes('Pertanyaan Anda sudah terkirim.'));
+  assert.ok(html.includes('Naskah Anda belum diajukan'));
+  for (const t of loadJson('alur')) assert.ok(!html.includes(t.deskripsi), 'tidak boleh menjanjikan tahap proses naskah');
+  assert.match(html, /<a [^>]*href="\/#ajukan"/);
   assert.match(html, /<a [^>]*href="\/"/);
   assert.equal((html.match(/<h1\b/g) || []).length, 1);
 });
@@ -378,34 +389,61 @@ test('t18: footer dan form menaut ke /kebijakan-privasi/, halaman masuk sitemap'
   assert.ok(sm.includes('/kebijakan-privasi/'));
 });
 
-// FR-19..22, BR-6, BUG-4, BUG-5: katalog. Kondisional terhadap isi buku.json/jurnal.json yang sedang dibangun.
+// FR-19..22, BR-6, BUG-4, BUG-5 (keputusan 2026-12-17): buku di #katalog, jurnal di #ajukan. Kondisional terhadap data yang sedang dibangun.
 const katBuku = loadJson('buku').filter((i) => i.unggulan && i.status !== 'diarsipkan');
 const katJurnal = loadJson('jurnal').filter((i) => i.unggulan && i.status !== 'diarsipkan');
 const indexHtml = () => readFileSync(join(dist, 'index.html'), 'utf8');
 
-test('BR-6 / BUG-4: katalog kosong → tanpa #katalog dan tanpa link nav ke #katalog', { skip: katBuku.length + katJurnal.length > 0 }, () => {
+test('BR-6 / BUG-4: buku kosong → tanpa #katalog dan tanpa link nav ke #katalog', { skip: katBuku.length > 0 }, () => {
   const html = indexHtml();
   assert.ok(!html.includes('id="katalog"'));
   assert.ok(!html.includes('href="#katalog"'));
 });
 
-test('FR-19..22 / BUG-5 / SEC-10: kartu katalog sesuai data, sampul berdimensi, lencana, rel', { skip: katBuku.length + katJurnal.length === 0 }, () => {
+test('FR-19..22 / BUG-5 / SEC-10: kartu buku sesuai data, sampul berdimensi, lencana, rel', { skip: katBuku.length === 0 }, () => {
   const html = indexHtml();
   const sec = html.match(/<section[^>]*id="katalog"[\s\S]*?<\/section>/)?.[0];
   assert.ok(sec, 'section #katalog tidak ada');
   assert.equal((sec.match(/class="[^"]*kartu-buku/g) || []).length, katBuku.length);
-  assert.equal((sec.match(/class="[^"]*kartu-jurnal/g) || []).length, katJurnal.length);
   const imgs = [...sec.matchAll(/<img[^>]*>/g)].map((m) => m[0]);
-  assert.equal(imgs.length, katBuku.length + katJurnal.length, 'jumlah img');
+  assert.equal(imgs.length, katBuku.length, 'jumlah img');
   for (const t of imgs) {
     assert.match(t, /\swidth="\d+"/, t);
     assert.match(t, /\sheight="\d+"/, t);
     assert.match(t, /\salt="[^"]+"/, t);
   }
-  const segera = [...katBuku, ...katJurnal].filter((i) => i.status === 'segera-terbit').length;
+  const segera = katBuku.filter((i) => i.status === 'segera-terbit').length;
   assert.equal((sec.match(/Segera terbit/g) || []).length, segera, 'lencana');
   for (const m of sec.matchAll(/<a[^>]*target="_blank"[^>]*>/g)) assert.match(m[0], /rel="noopener noreferrer"/);
   assert.match(html, /href="#katalog"/);
+});
+
+test('FR-20..22 / BUG-5 / SEC-10 (2026-12-17): kartu jurnal di #ajukan sesuai data, urutan, logo, tautan submissions OJS', { skip: katJurnal.length === 0 }, () => {
+  const html = indexHtml();
+  const sec = html.match(/<section[^>]*id="ajukan"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(sec, 'section #ajukan tidak ada');
+  const kartu = sec.match(/<li class="kartu-jurnal [\s\S]*?<\/li>/g) || [];
+  const urut = [...katJurnal].sort((a, b) => a.urutan - b.urutan);
+  assert.equal(kartu.length, urut.length);
+  urut.forEach((j, i) => {
+    const k = kartu[i];
+    assert.ok(k.includes(`p-${j.id}"`), `urutan panel ${i}: ${j.id}`);
+    assert.ok(k.includes(esc(j.ringkasan)), `${j.id}: cakupan`);
+    // Keputusan 2026-12-22: bidang tampil di lembar hero dan di nama aksesibelnya.
+    assert.ok(new RegExp(`<a class="lembar l-${j.id}"[^>]*aria-label="[^"]*${esc(j.bidang)}`).test(html), `${j.id}: bidang di lembar`);
+    if (j.template) assert.ok(k.includes(`href="${j.template}"`), `${j.id}: tautan template`);
+    const ajukan = k.match(/<a [^>]*class="ajukan"[^>]*>/)?.[0] ?? '';
+    assert.ok(ajukan.includes(`href="${j.link}about/submissions"`), `${j.id}: tautan submissions`);
+    assert.match(ajukan, /rel="noopener noreferrer"/);
+    assert.ok(k.includes(`href="${j.link}"`), `${j.id}: tautan situs jurnal`);
+    if (j.logo) {
+      const img = k.match(/<img[^>]*>/)?.[0] ?? '';
+      assert.match(img, /\swidth="\d+"/);
+      assert.match(img, /\sheight="\d+"/);
+      assert.match(img, /\salt="Logo [^"]+"/);
+    }
+  });
+  assert.match(html, /href="#ajukan"/);
 });
 
 function jsonLdNodes() {
@@ -424,7 +462,7 @@ test('FR-23 / SEC-3: JSON-LD Book/Periodical sama dengan jumlah kartu, valid JSO
   assert.equal(nodes.filter((n) => n['@type'] === 'Periodical').length, katJurnal.length);
   const html = indexHtml();
   for (const m of html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) assert.ok(!m[1].includes('<'));
-  const kartu = (html.match(/class="kartu kartu-(buku|jurnal)/g) || []).length;
+  const kartu = (html.match(/class="(kartu kartu-buku|kartu-jurnal )/g) || []).length;
   assert.equal(nodes.filter((n) => n['@type'] === 'Book' || n['@type'] === 'Periodical').length, kartu);
 });
 
@@ -647,13 +685,15 @@ test('FR-33: script Umami hanya ada bila PUBLIC_UMAMI_ID terisi, tepat satu, def
       assert.equal(tags.length, 1, p);
       assert.match(tags[0], /\bdefer\b/);
       assert.ok(tags[0].includes(`data-website-id="${UMAMI_ID}"`), p);
+      // H-12: hanya domain produksi yang dihitung.
+      assert.ok(tags[0].includes('data-domains="biadenrekacipta.com,www.biadenrekacipta.com"'), p);
     }
   }
 });
 
-test('FR-33 / SEC-6: CTA Ajukan Naskah punya data-umami-event="cta-ajukan"; event tidak membawa data pengguna', () => {
+test('FR-33 / SEC-6: CTA Ajukan naskah punya data-umami-event="cta-ajukan"; event tidak membawa data pengguna', () => {
   const html = readFileSync(join(dist, 'index.html'), 'utf8');
-  assert.match(html, /<a\b[^>]*href="#ajukan"[^>]*data-umami-event="cta-ajukan"[^>]*>\s*Ajukan Naskah/);
+  assert.match(html, /<a\b[^>]*href="#ajukan"[^>]*data-umami-event="cta-ajukan"[^>]*>\s*Ajukan naskah/);
   for (const [p, h] of htmlFiles()) {
     assert.ok(!/data-umami-event-/.test(h), `${p}: data-umami-event-* bisa membawa PII`);
     for (const m of h.matchAll(/data-umami-event="([^"]+)"/g)) assert.equal(m[1], 'cta-ajukan', p);
@@ -729,7 +769,9 @@ test('SEO-7: teks hero, alur, dan katalog ada di HTML hasil build (tanpa JS)', (
   const html = decode(indexHtml());
   const teks = decode(stripTags(html));
   const site = readJson('site')[0];
-  assert.ok(teks.includes(site.tagline), 'tagline hero tidak ada di HTML');
+  assert.ok(teks.includes(site.judul), 'judul hero tidak ada di HTML');
+  assert.ok(teks.includes(site.tagline), 'tagline tidak ada di HTML');
+  for (const v of [site.visi, ...site.misi, ...site.komitmen]) assert.ok(teks.includes(v), `profil tanpa "${v}"`);
   assert.ok(teks.includes(site.ringkasan), 'ringkasan hero tidak ada di HTML');
   for (const t of readJson('alur')) {
     assert.ok(teks.includes(t.judul), `judul tahap alur "${t.judul}" tidak ada di HTML`);
@@ -741,11 +783,8 @@ test('SEO-7: teks hero, alur, dan katalog ada di HTML hasil build (tanpa JS)', (
   for (const j of jurnal) assert.ok(teks.includes(j.nama), `nama jurnal "${j.nama}" tidak ada di HTML`);
   // Tidak ada hasil render sisi klien: konten tidak boleh bergantung pada <script> non-JSON-LD, kecuali Umami.
   for (const m of html.matchAll(/<script\b([^>]*)>/g)) {
-    // Pengecualian sempit: skrip 'self' /rak.js (keputusan 2026-11-16) dan /halaman.js (reveal + kursor, 2026-11-17); keduanya peningkatan progresif, konten tetap ada tanpa skrip.
-    assert.ok(
-      /application\/ld\+json/.test(m[1]) || /cloud\.umami\.is/.test(m[1]) || /\bsrc="\/(rak|halaman)\.js"/.test(m[1]),
-      `script tak terduga: ${m[0]}`,
-    );
+    // Keputusan 2026-12-22: situs tidak mengirim skrip sendiri; pengecualian /rak.js dan /halaman.js dicabut.
+    assert.ok(/application\/ld\+json/.test(m[1]) || /cloud\.umami\.is/.test(m[1]), `script tak terduga: ${m[0]}`);
   }
 });
 
@@ -756,6 +795,7 @@ test('GEO-3: paragraf pembuka tiap section kunci ada (hero, profil, alur, katalo
   assert.ok(ada('profil-lead'), 'paragraf pembuka profil');
   assert.ok(ada('alur-lead'), 'paragraf pembuka alur');
   if (/<section[^>]*\bid="katalog"/.test(html)) assert.ok(ada('katalog-lead'), 'paragraf pembuka katalog');
+  if (katJurnal.length) assert.ok(ada('ajukan-lead'), 'paragraf pembuka ajukan');
 });
 
 test('GEO-6 / BR-17: footer memuat "Terakhir diperbarui" dengan tanggal dari site.json', () => {
@@ -775,4 +815,79 @@ test('GEO-6: tiap kartu buku menampilkan penulis (jurnal belum punya field edito
     assert.ok(kartu, `kartu buku "${b.judul}" tidak ada`);
     assert.ok(kartu.includes(b.penulis), `penulis "${b.penulis}" tidak tampil di kartu "${b.judul}"`);
   }
+});
+
+// H-01 / keputusan 2026-12-22: tiap jurnal yang tampil menaut ke halaman submissions OJS-nya dari lembar hero, panel, dan llms.txt.
+test('H-01: tautan jurnal di #ajukan dan llms.txt, tautan ajukan juga di lembar hero (kipas lebar dan tegak)', { skip: katJurnal.length === 0 }, () => {
+  const html = indexHtml();
+  const llms = readFileSync(join(dist, 'llms.txt'), 'utf8');
+  assert.ok(!llms.includes('(undefined)'), 'llms.txt mencetak (undefined)');
+  const lembar = html.match(/<a class="lembar [^>]*>/g) || [];
+  assert.equal(lembar.length, katJurnal.length * 2, 'satu lembar per jurnal di tiap kipas');
+  const pilih = html.match(/<section[^>]*id="ajukan"[\s\S]*?<\/section>/)?.[0] ?? '';
+  for (const j of katJurnal) {
+    assert.match(j.link ?? '', /^https:\/\/\S+\/$/, `${j.id}: link https berakhiran / wajib bila unggulan`);
+    for (const href of [`href="${j.link}"`, `href="${j.link}about/submissions"`]) {
+      assert.ok(pilih.includes(href), `${j.id}: ${href} di #ajukan`);
+    }
+    const milik = lembar.filter((a) => a.includes(`href="${j.link}about/submissions"`));
+    assert.equal(milik.length, 2, `${j.id}: tautan ajukan di lembar`);
+    for (const a of milik) {
+      assert.match(a, /rel="noopener noreferrer"/);
+      assert.ok(a.includes(`aria-label="${j.nama.split(':')[0]} `), `${j.id}: nama aksesibel lembar`);
+    }
+    assert.ok(llms.includes(`(${j.link})`), `${j.id}: tautan di llms.txt`);
+    assert.ok(llms.includes(`${j.link}about/submissions`), `${j.id}: tautan ajukan di llms.txt`);
+  }
+});
+
+test('2026-12-22: CTA Ajukan menuju #ajukan (header, hero, alur); Tanya CS menuju #tanya (hero, panel jurnal)', () => {
+  const html = indexHtml();
+  const bagian = (re) => re.exec(html)?.[0] ?? '';
+  assert.match(bagian(/<header class="nav"[\s\S]*?<\/header>/), /href="#ajukan"/);
+  assert.match(bagian(/<section class="hero"[\s\S]*?<\/section>/), /href="#ajukan"[\s\S]*href="#tanya"/);
+  assert.match(bagian(/<section id="alur"[\s\S]*?<\/section>/), /href="#ajukan"/);
+  assert.match(bagian(/<section id="ajukan"[\s\S]*?<\/section>/), /href="#tanya"/);
+  assert.ok((html.match(/href="#ajukan"/g) || []).length >= 4);
+});
+
+test('FR-4 / Z-50 / Z-73 (2026-12-22): urutan section di DOM sama dengan urutan menu, CTA hero mendahului kipas, CSS tanpa order', () => {
+  const html = indexHtml();
+  const posisi = ['class="hero"', 'id="ajukan"', 'id="alur"', 'id="profil"', 'id="faq"', 'id="tanya"'].map((s) => html.indexOf(`<section ${s}`));
+  assert.ok(posisi.every((p) => p > 0), `section hilang: ${posisi}`);
+  assert.deepEqual(posisi, [...posisi].sort((a, b) => a - b));
+  const hero = /<section class="hero"[\s\S]*?<\/section>/.exec(html)[0];
+  assert.ok(hero.indexOf('href="#ajukan"') < hero.indexOf('<svg'), 'CTA hero sebelum kipas');
+  const css = walk(join(dist, '_astro'), '.css').map((f) => readFileSync(f, 'utf8')).join('\n');
+  assert.ok(!/[{;]\s*order:/.test(css), 'urutan tampilan harus sama dengan urutan DOM');
+});
+
+test('2026-12-17 / 2026-12-22: tanpa klaim hak cipta, tanpa NIB dan AHU, tanpa sisa rak, judul tetap menyebut buku', () => {
+  for (const [p, html] of htmlFiles()) assert.ok(!/hak cipta naskah tetap/i.test(html), p);
+  assert.ok(!/hak cipta naskah tetap/i.test(readFileSync(join(dist, 'llms.txt'), 'utf8')));
+  const html = indexHtml();
+  assert.ok(!/class="rak"|d-meta/.test(html));
+  for (const [p, h] of [...htmlFiles(), ['llms.txt', readFileSync(join(dist, 'llms.txt'), 'utf8')]]) {
+    assert.ok(!/1507266078401|AHU-A?\d|nomor induk berusaha/i.test(h), `${p}: NIB/AHU menunggu konfirmasi pemilik`);
+  }
+  assert.match(html, /<title>[^<]*Penerbit Buku dan Jurnal Akademik<\/title>/);
+});
+
+// H-10: favicon, ikon PNG, dan apple-touch-icon dirujuk tiap halaman dan berkasnya ada.
+test('H-10: favicon dirujuk dan ada di dist', () => {
+  for (const n of ['favicon.ico', 'favicon-32.png', 'apple-touch-icon.png']) assert.ok(existsSync(join(dist, n)), `${n} tidak ada`);
+  for (const [p, html] of htmlFiles()) {
+    assert.match(html, /<link rel="icon" href="\/favicon\.ico"/, p);
+    assert.match(html, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png"/, p);
+  }
+});
+
+// H-14: nama aksesibel tautan merek memuat teks yang terlihat (axe label-content-name-mismatch).
+test('H-14: aria-label nav-brand memuat teks terlihat', () => {
+  const html = indexHtml();
+  const a = html.match(/<a class="nav-brand"[\s\S]*?<\/a>/)?.[0];
+  assert.ok(a, 'nav-brand tidak ada');
+  const label = a.match(/aria-label="([^"]+)"/)?.[1] ?? '';
+  const terlihat = a.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  assert.ok(label.toLowerCase().includes(terlihat.toLowerCase()), `"${label}" tidak memuat "${terlihat}"`);
 });

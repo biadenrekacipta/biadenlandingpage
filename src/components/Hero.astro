@@ -1,61 +1,145 @@
 ---
 import { getEntry, getCollection } from 'astro:content';
-import { legalitasTampil, katalogTampil } from '../lib/visible';
-// FR-1, FR-3, FR-4: satu h1 dari tagline, ringkasan, dua CTA, maks 3 badge legalitas terverifikasi.
+import { getImage } from 'astro:assets';
+import { gambar } from '../lib/gambar';
+import { katalogJurnal, legalitasTampil, urlAjukan } from '../lib/visible';
+import { KIPAS_LEBAR, KIPAS_TEGAK } from '../lib/lembar';
+// FR-1, FR-3, FR-4. Kipas = tiga lembar dari satu titik punggung seperti logo; tiap lembar tautan ke OJS jurnalnya.
+// Semua terlihat tanpa JS; gerak membuka murni CSS dan dimulai dari keadaan yang sudah tampak.
 const site = (await getEntry('site', 'site'))!.data;
-const legalitas = (await getCollection('legalitas')).map((e) => e.data);
-const adaKatalog =
-  katalogTampil((await getCollection('buku')).map((e) => e.data)).length +
-    katalogTampil((await getCollection('jurnal')).map((e) => e.data)).length >
-  0;
-const badges = legalitasTampil(legalitas)
+const jurnal = katalogJurnal((await getCollection('jurnal')).map((e) => ({ ...e.data, id: e.id })));
+// Jurnal baru tanpa bentuk lembar tetap ada di panel jurnal, hanya tidak di kipas.
+const isi = await Promise.all(
+  jurnal
+    .filter((j) => j.link && j.id in KIPAS_LEBAR.lembar)
+    .map(async (j) => ({
+      id: j.id,
+      singkat: j.nama.split(':')[0]!.trim(),
+      ilmu: j.bidang,
+      href: urlAjukan(j.link!),
+      src: (await getImage({ src: gambar(`lembar/${j.id}.webp`), width: 1400, format: 'webp', quality: 70 })).src,
+    })),
+);
+// ponytail: dua SVG (rebah dan tegak), satu selalu display:none sehingga tautannya tidak ganda bagi pembaca layar.
+// Berkas fotonya sama. Satu SVG butuh properti CSS `d`, yang belum ada di semua Safari.
+const kipas = [
+  { jenis: 'lebar', ...KIPAS_LEBAR },
+  { jenis: 'tegak', ...KIPAS_TEGAK },
+].map((k) => ({ ...k, isi: isi.map((j) => ({ ...j, ...k.lembar[j.id]!, kunci: `${k.jenis}-${j.id}` })) }));
+const badges = legalitasTampil((await getCollection('legalitas')).map((e) => e.data))
   .filter((l) => l.tampilDiHero)
   .slice(0, 3);
-const cta2 = adaKatalog ? { href: '#katalog', label: 'Lihat Katalog' } : { href: '#alur', label: 'Lihat Alur Terbit' };
 ---
 <section class="hero" aria-labelledby="hero-title">
-  <h1 id="hero-title">{site.tagline}</h1>
-  <p class="hero-sum">{site.ringkasan}</p>
-  <div class="hero-cta">
-    <a class="btn btn-main lbl" href="#ajukan" data-umami-event="cta-ajukan">Ajukan Naskah</a>
-    <a class="btn btn-alt lbl" href={cta2.href}>{cta2.label}</a>
+  <div class="hero-teks">
+    <h1 id="hero-title">{site.judul}</h1>
+    <p class="hero-sum">{site.ringkasan}</p>
+    <div class="hero-cta">
+      <a class="tombol" href="#ajukan" data-umami-event="cta-ajukan">Ajukan naskah</a>
+      <a class="tombol tombol-garis" href="#tanya">Tanya CS</a>
+    </div>
+    {badges.length > 0 && (
+      <ul class="badges" aria-label="Legalitas terverifikasi">
+        {badges.map((b) => <li>{b.label}: {b.nilai}</li>)}
+      </ul>
+    )}
   </div>
-  {badges.length > 0 && (
-    <ul class="badges" aria-label="Legalitas terverifikasi">
-      {badges.map((b) => (
-        <li class="badge box lbl">{b.label}: {b.nilai}</li>
+  {kipas.map((k) => (
+    <svg class={`kipas k-${k.jenis}`} viewBox={`0 0 ${k.lebar} ${k.tinggi}`} role="group" aria-label="Pilih jurnal">
+      <defs>
+        {k.isi.map((l) => (
+          <>
+            <clipPath id={`bentuk-${l.kunci}`}><path d={l.bentuk} /></clipPath>
+            {/* Warna jurnal pekat di punggung, foto muncul ke arah ujung. */}
+            <radialGradient id={`pekat-${l.kunci}`} class={`w-${l.id}`} gradientUnits="userSpaceOnUse" cx={k.punggung[0]} cy={k.punggung[1]} r="640">
+              <stop offset="0.36" stop-color="currentColor" />
+              <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+            </radialGradient>
+            <path id={`nama-${l.kunci}`} d={l.nama} />
+            {l.bidang.map((d, i) => <path id={`bidang-${l.kunci}-${i}`} d={d} />)}
+          </>
+        ))}
+      </defs>
+      {k.bilah.map((b, i) => <g class={`bilah bilah-${k.bilah.length - i}`}><path class={`buka b-${b.warna}`} d={b.d} /></g>)}
+      {k.isi.map((l) => (
+        <a class={`lembar l-${l.id}`} href={l.href} target="_blank" rel="noopener noreferrer" aria-label={`${l.singkat} ${l.ilmu}. Ajukan naskah di situs jurnal (tab baru)`}>
+          {/* Bidang sentuh diam di tempat, jadi lembar yang bergerak tidak lepas dari kursor di tepinya. */}
+          <path class="sentuh" d={l.bentuk} />
+          <g class="gerak"><g class="buka">
+            <g clip-path={`url(#bentuk-${l.kunci})`}>
+              <path class={`w-${l.id} dasar`} d={l.bentuk} />
+              <image href={l.src} x={l.foto.x} y={l.foto.y} width={l.foto.lebar} height={l.foto.tinggi} preserveAspectRatio="xMidYMid slice" transform={l.foto.putar} />
+              <path class="pekat" d={l.bentuk} fill={`url(#pekat-${l.kunci})`} />
+              <path class="tepi" d={l.bentuk} />
+            </g>
+            <text class="nama"><textPath href={`#nama-${l.kunci}`} startOffset={l.mulai}>{l.singkat}</textPath></text>{' '}
+            {l.bidang.map((_, i) => (
+              <text class="ilmu"><textPath href={`#bidang-${l.kunci}-${i}`} startOffset={l.mulaiBidang}>{l.ilmu}</textPath></text>
+            ))}
+          </g></g>
+        </a>
       ))}
-    </ul>
-  )}
+    </svg>
+  ))}
 </section>
 <style>
-  .hero { padding-block: var(--space-3) var(--space-4); display: grid; gap: var(--space-2); justify-items: center; text-align: center; }
-  h1 {
-    margin: 0;
-    max-width: 24ch;
-    font-weight: 400;
-    font-size: clamp(30px, 4.6vw, 60px);
-    line-height: 1.02;
-    letter-spacing: -0.025em;
-  }
-  .hero-sum { margin: 0; max-width: 48ch; font-size: 17px; line-height: 1.5; }
-  .hero-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-1) var(--space-2); margin-top: var(--space-1); }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 20px;
-    text-decoration: none;
-    border: 1px solid var(--cobalt);
-    transition: background-color 0.45s var(--ease), color 0.45s var(--ease);
-  }
-  .btn-main { background: var(--cobalt); color: #fff; }
-  .btn-alt { color: var(--cobalt); }
-  .btn-main:hover { background: var(--ink); border-color: var(--ink); }
-  .btn-alt:hover { background: var(--cobalt); color: #fff; }
-  .badges { display: flex; flex-wrap: wrap; gap: var(--space-1); list-style: none; margin: var(--space-1) 0 0; padding: 0; }
-  .badge { min-height: 32px; } /* badge informasional, bukan kontrol sentuh */
+  .hero { position: relative; overflow: clip; }
+  .hero-teks { position: relative; z-index: 1; display: grid; justify-items: start; gap: var(--space-3); padding: 36px var(--tepi) 0; pointer-events: none; }
+  .hero-teks > * { pointer-events: auto; }
+  .hero-sum { max-width: 34ch; font-size: 1.125rem; line-height: 1.5; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; font-size: 0.9375rem; }
+
+  .kipas { overflow: visible; pointer-events: none; }
+  .k-lebar { display: none; --punggung: 24px 772px; }
+  .k-tegak { display: block; width: 100%; margin-top: 12px; --punggung: 120px 950px; }
+  .gerak, .bilah, .buka { transform-box: view-box; transform-origin: var(--punggung); }
+  .lembar { outline: none; }
+  .sentuh { fill: none; pointer-events: all; cursor: pointer; }
+  .gerak, .bilah { transition: transform 420ms var(--lepas); }
+  .w-beconex { color: var(--j-beconex); }
+  .w-bedsocart { color: var(--j-bedsocart); }
+  .w-bitechnos { color: var(--j-bitechnos); }
+  .dasar { fill: currentColor; }
+  .b-emas { fill: var(--emas); }
+  .b-marun { fill: var(--marun); }
+  .tepi { fill: none; }
+  .nama { fill: #fff; font-weight: 750; font-size: 92px; letter-spacing: -0.03em; }
+  .ilmu { fill: #fff; font-weight: 550; font-size: 23px; }
+  .k-tegak .nama { font-size: 110px; }
+
+  /* Kipas membuka sekali saat muat: tiap lembar berputar di titik punggung dari tumpukan tertutup. */
+  .buka { animation: buka 900ms var(--lepas) backwards; }
+  @keyframes buka { from { transform: rotate(var(--tutup)); } }
+  .l-bitechnos, .bilah-3 { --tutup: 50deg; }
+  .bilah-2 { --tutup: 36deg; }
+  .l-bedsocart { --tutup: 25deg; }
+  .bilah-1 { --tutup: 14deg; }
+  .l-beconex { --tutup: 2deg; }
+
+  /* Lembar yang ditunjuk membuka sedikit di titik punggung; dua lainnya merapat memberi ruang. */
+  .lembar:focus-visible .tepi { stroke: var(--emas); stroke-width: 18; }
+  .kipas:has(.l-bitechnos:is(:hover, :focus-visible)) .l-bitechnos .gerak { transform: rotate(-1.5deg) scale(1.02); }
+  .kipas:has(.l-bitechnos:is(:hover, :focus-visible)) :is(.l-bedsocart .gerak, .l-beconex .gerak, .bilah-1, .bilah-2) { transform: rotate(1.6deg); }
+  .kipas:has(.l-bedsocart:is(:hover, :focus-visible)) .l-bedsocart .gerak { transform: scale(1.05); }
+  .kipas:has(.l-bedsocart:is(:hover, :focus-visible)) :is(.l-bitechnos .gerak, .bilah-2, .bilah-3) { transform: rotate(-1.6deg); }
+  .kipas:has(.l-bedsocart:is(:hover, :focus-visible)) :is(.l-beconex .gerak, .bilah-1) { transform: rotate(1.6deg); }
+  .kipas:has(.l-beconex:is(:hover, :focus-visible)) .l-beconex .gerak { transform: rotate(1.5deg) scale(1.04); }
+  .kipas:has(.l-beconex:is(:hover, :focus-visible)) :is(.l-bedsocart .gerak, .l-bitechnos .gerak, .bilah-1, .bilah-2, .bilah-3) { transform: rotate(-1.6deg); }
+  .pekat { transition: opacity 420ms var(--lepas); }
+  .lembar:is(:hover, :focus-visible) .pekat { opacity: 0.55; }
+
   @media (min-width: 768px) {
-    .hero { padding-block: var(--space-4) var(--space-5); gap: var(--space-2); }
+    /* 96vw: di tablet tegak tinggi hero mengikuti lebar, supaya lembar tetap mencapai tepi atas. */
+    .hero { --tinggi: max(520px, calc(min(100svh, 860px, 96vw) - var(--header-h))); height: var(--tinggi); }
+    .hero-teks { align-content: center; height: 100%; padding-top: 0; padding-bottom: 24px; }
+    h1 { max-width: 5.6em; }
+    .hero-sum { max-width: min(34ch, 30vw); }
+    .k-tegak { display: none; }
+    .k-lebar { display: block; position: absolute; bottom: 0; left: calc(var(--tepi) + min(36vw, 460px)); width: min(69.4vw, var(--tinggi) * 1.27); }
+  }
+  @media (min-width: 768px) and (max-width: 959px) {
+    .ilmu { display: none; }
+    .hero-cta { display: grid; }
   }
 </style>

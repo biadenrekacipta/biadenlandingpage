@@ -1,0 +1,33 @@
+---
+import { getEntry } from 'astro:content';
+import Nav from './Nav.astro';
+import Base from '../layouts/Base.astro';
+import { LAMBANG } from '../lib/logo';
+// Halaman satu pesan (404, terima kasih): teks di kiri, lambang logo besar terpotong tepi kanan.
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const site = (await getEntry('site', 'site'))!.data;
+---
+<Base title={title} description={description} noindex>
+  <Nav slot="header" nama={site.nama} />
+  <div class="pesan">
+    <div class="teks"><slot /></div>
+    <svg viewBox={LAMBANG.viewBox} aria-hidden="true" focusable="false">
+      <path fill="#710C1D" fill-rule="evenodd" d={LAMBANG.marun} />
+      <path fill="#D8AA55" d={LAMBANG.emas} />
+    </svg>
+  </div>
+</Base>
+<style>
+  .pesan { position: relative; overflow: clip; display: grid; align-items: center; gap: 48px; padding: clamp(56px, 8vw, 112px) var(--tepi); }
+  .teks { position: relative; display: grid; gap: 24px; justify-items: start; }
+  svg { width: 200px; height: auto; }
+  @media (min-width: 960px) {
+    .pesan { min-height: min(640px, calc(100svh - var(--header-h))); }
+    .teks { max-width: 54%; }
+    svg { position: absolute; right: max(-140px, calc(var(--tepi) - 200px)); top: 50%; width: min(42vw, 580px); translate: 0 -50%; }
+  }
+</style>

@@ -1,38 +1,42 @@
-/* Token desain dari docs/design-reference.md (GR-12). Jangan menambah warna/font di luar referensi. */
+/* Token "Lembar terbuka" (plan 2026-12-22). Warna dari logo penerbit dan tema OJS tiap jurnal. */
 @font-face {
-  font-family: 'Newsreader';
+  font-family: 'Gantari';
   font-style: normal;
-  font-weight: 400;
+  font-weight: 100 900;
   font-display: swap;
-  src: url('/fonts/newsreader-latin.woff2') format('woff2');
+  src: url('/fonts/gantari-latin.woff2') format('woff2');
 }
+/* Pengganti sementara selebar Gantari, supaya baris tidak bergeser saat huruf selesai dimuat. */
 @font-face {
-  font-family: 'Newsreader';
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/newsreader-italic-latin.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Inter Tight';
-  font-style: normal;
-  font-weight: 500 600;
-  font-display: swap;
-  src: url('/fonts/inter-tight-latin.woff2') format('woff2');
+  font-family: 'Gantari Sementara';
+  src: local('Arial');
+  size-adjust: 101%;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
 }
 
 :root {
-  --paper: #edebe6;
-  --sheet: #f4f2ed;
-  --ink: #141414;
-  --muted: #6d6a63;
-  --cobalt: #1f3fb0;
-  --rule: rgba(20, 20, 20, 0.9);
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --sans: 'Inter Tight', system-ui, sans-serif;
-  --serif: 'Newsreader', Georgia, serif;
-  --header-h: 84px; /* tinggi header sticky; dipakai scroll-margin-top (BUG-3) */
-  --gutter: 32px;
+  --putih: #ffffff;
+  --marun: #710c1d;
+  --marun-tua: #4f0713;
+  --marun-pucat: #faf1f2;
+  --emas: #d8aa55;
+  --emas-tua: #b9822f;
+  --tinta: #2a1519;
+  --tinta-2: #6a4f54; /* teks pendukung, 7,2:1 di atas putih */
+  --garis: #e6d8da;
+  --j-beconex: #910b25;
+  --j-bedsocart: #660277;
+  --j-bitechnos: #062e5d;
+
+  --huruf: 'Gantari', 'Gantari Sementara', system-ui, sans-serif;
+  --lepas: cubic-bezier(0.16, 1, 0.3, 1);
+  --header-h: 80px; /* tinggi header lengket; dipakai scroll-margin-top (BUG-3) */
+  --gutter: clamp(20px, 5vw, 64px);
+  --wadah: 1280px;
+  --tepi: max(var(--gutter), calc((100% - var(--wadah)) / 2));
+
   --space-1: 8px;
   --space-2: 16px;
   --space-3: 24px;
@@ -40,69 +44,68 @@
   --space-5: 96px;
 }
 @media (max-width: 767px) {
-  :root {
-    --header-h: 64px;
-    --gutter: 16px;
-  }
+  :root { --header-h: 64px; }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; color-scheme: light; }
 body {
   margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--serif);
-  font-size: 17px;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
+  background: var(--putih);
+  color: var(--tinta);
+  font-family: var(--huruf);
+  font-size: 1.0625rem;
+  line-height: 1.6;
 }
-/* Grain kertas: lapisan tetap di atas konten, tidak menangkap pointer. */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  pointer-events: none;
-  background: url('/grain.svg') 0 0 / 220px 220px;
-  mix-blend-mode: multiply;
-  opacity: 0.55;
-}
-a { color: inherit; }
+h1, h2, h3 { margin: 0; font-weight: 700; text-wrap: balance; }
+h1 { font-size: clamp(2.75rem, 6vw, 5.5rem); line-height: 0.98; letter-spacing: -0.025em; color: var(--marun-tua); }
+h2 { font-size: clamp(2rem, 3.6vw, 3.25rem); line-height: 1.05; letter-spacing: -0.025em; color: var(--marun-tua); }
+h3 { font-size: 1.375rem; font-weight: 650; line-height: 1.2; letter-spacing: -0.01em; }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 img { max-width: 100%; height: auto; }
-:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 3px; }
+::selection { background: var(--marun); color: var(--putih); }
+:focus-visible { outline: 3px solid var(--marun); outline-offset: 3px; }
 
-/* Sistem label (referensi: .lbl dan .box) */
-.lbl {
-  font-family: var(--sans);
-  font-weight: 600;
-  font-size: 11px; /* referensi 10.5px; dinaikkan ke lantai 11px detector (keterbacaan) */
-  line-height: 1;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
-.box {
+.tombol {
   display: inline-flex;
   align-items: center;
-  min-height: 44px; /* target sentuh >= 44px (EC-1.9); referensi 21px diperbesar */
-  padding: 0 8px;
-  border: 1px solid var(--rule);
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 24px;
+  border: 1.5px solid var(--marun);
+  border-radius: 6px;
+  background: var(--marun);
+  color: var(--putih);
+  font-weight: 650;
+  line-height: 1.2;
   text-decoration: none;
+  transition: background-color 180ms, border-color 180ms, color 180ms;
 }
+.tombol:hover { background: var(--marun-tua); border-color: var(--marun-tua); }
+.tombol:active { background: #2f040b; border-color: #2f040b; }
+.tombol-garis { background: transparent; color: var(--marun); }
+.tombol-garis:hover { background: var(--marun-pucat); border-color: var(--marun); color: var(--marun-tua); }
+.tombol-garis:active { background: #f1dde0; }
 
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip {
   position: fixed;
   left: var(--space-2);
   top: -100px;
   z-index: 100;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--marun-tua);
+  color: var(--putih);
   padding: 12px 16px;
 }
 .skip:focus { top: var(--space-2); }
 
-.wrap { padding-inline: var(--gutter); max-width: 1200px; margin-inline: auto; }
+.wrap { padding-inline: var(--tepi); }
 section[id], main[id] { scroll-margin-top: var(--header-h); }
+
+/* Irama section: satu ukuran jarak untuk semua bagian halaman. */
+.bagian { padding: clamp(72px, 9vw, 128px) var(--tepi); }
+.lead { max-width: 56ch; font-size: 1.125rem; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -113,30 +116,3 @@ section[id], main[id] { scroll-margin-top: var(--header-h); }
     transition-delay: 0s !important;
   }
 }
-
-/* Reveal saat scroll: hanya mask slide/clip, tanpa fade opacity (halaman.js menambah html.rv-on). */
-html.rv-on [data-rv] {
-  clip-path: inset(0 0 100% 0);
-  transform: translateY(28px);
-  transition: clip-path 0.9s var(--ease), transform 0.9s var(--ease);
-}
-html.rv-on [data-rv][data-in] { clip-path: inset(-14px); transform: none; }
-html.rv-on [data-rv]:nth-child(2) { transition-delay: 0.07s; }
-html.rv-on [data-rv]:nth-child(3) { transition-delay: 0.14s; }
-html.rv-on [data-rv]:nth-child(4) { transition-delay: 0.21s; }
-html.rv-on [data-rv]:nth-child(5) { transition-delay: 0.28s; }
-
-/* Kursor cincin seluruh halaman (pointer:fine); rak punya kursor sendiri. */
-html.pg-cur, html.pg-cur * { cursor: none; }
-.pg-cursor { position: fixed; left: 0; top: 0; z-index: 100; width: 44px; height: 44px; margin: -22px 0 0 -22px; pointer-events: none; visibility: hidden; }
-.pc-ring { position: absolute; inset: 0; border: 1.5px solid var(--ink); border-radius: 50%; transition: transform 0.5s var(--ease); }
-.pc-dot { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--ink); transition: transform 0.4s var(--ease); }
-.pg-cursor[data-st='btn'] .pc-ring { transform: scale(0.6); }
-.pg-cursor[data-st='btn'] .pc-dot { transform: scale(0); }
-
-/* Beranda: h1 tetap pertama di DOM (SEO-6), tetapi rak tampil lebih dulu di layar (referensi: rak jadi pusat layar pertama). */
-.beranda { display: flex; flex-direction: column; }
-.beranda > * { width: 100%; }
-.beranda > .rak { order: 1; }
-.beranda > .hero-wrap { order: 2; }
-.beranda > .isi { order: 3; }

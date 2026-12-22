@@ -1,6 +1,10 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
-// FR-10, FR-11, FR-12, BR-12: dua grup syarat, CTA penutup, SLA hanya bila terisi.
+// FR-10, FR-11, FR-12, BR-12: syarat sebagai daftar periksa terbuka, CTA, SLA hanya bila terisi.
+interface Props {
+  wa: string | null;
+}
+const { wa } = Astro.props;
 const site = (await getEntry('site', 'site'))!.data;
 const semua = (await getCollection('syarat')).map((e) => e.data);
 const grup = [
@@ -12,46 +16,40 @@ const grup = [
 const sla = site.slaBalasanHariKerja;
 ---
 <div class="syarat">
-  <div class="syarat-grup">
-    {grup.map((g) => (
-      <details class="syarat-box" data-rv>
-        <summary class="lbl">Lihat {g.judul.toLowerCase()}</summary>
-        <h3>{g.judul}</h3>
-        <ul>
-          {g.butir.map((b) => <li>{b}</li>)}
-        </ul>
-      </details>
-    ))}
-  </div>
-  <div class="syarat-cta">
-    <a class="btn lbl" href="#ajukan">Ajukan Naskah</a>
-    {sla ? <p>Pertanyaan dan naskah Anda dibalas dalam {sla} hari kerja.</p> : null}
+  {grup.map((g) => (
+    <div class="grup">
+      <h3>{g.judul}</h3>
+      <ul>
+        {g.butir.map((b) => (
+          <li>
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M2 11.2C4 12 5.8 13.8 7 16.4C9.4 10.4 13 6 18.4 3.2C13 4.6 9.4 7.6 6.8 12.2C5.4 11 3.8 10.8 2 11.2Z" /></svg>
+            <span>{b}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+  <div class="lanjut">
+    <p>Biaya dan jadwal tiap naskah dijelaskan langsung oleh tim CS.{sla ? ` Pertanyaan dan naskah Anda dibalas dalam ${sla} hari kerja.` : ''}</p>
+    <div class="lanjut-aksi">
+      <a class="tombol" href="#ajukan" data-umami-event="cta-ajukan">Ajukan naskah</a>
+      {wa && <a class="tombol tombol-garis" href={wa} rel="noopener noreferrer">Tanya CS di WhatsApp</a>}
+    </div>
   </div>
 </div>
 <style>
-  .syarat { display: grid; gap: var(--space-3); margin-top: var(--space-3); }
-  .syarat-grup { display: grid; gap: var(--space-3); }
-  .syarat-box { border: 1px solid var(--rule); padding: 0 var(--space-3); }
-  .syarat-box[open] { padding-bottom: var(--space-3); }
-  .syarat-box summary { cursor: pointer; min-height: 56px; display: flex; align-items: center; }
-  .syarat-box h3, .syarat-box ul { margin-top: var(--space-1); }
-  h3 { margin: 0; font-weight: 400; font-size: 26px; line-height: 1.15; }
-  ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
-  .syarat-cta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-  .syarat-cta p { margin: 0; }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 20px;
-    text-decoration: none;
-    background: var(--cobalt);
-    color: #fff;
-    border: 1px solid var(--cobalt);
-    transition: background-color 0.45s var(--ease);
-  }
-  .btn:hover { background: var(--ink); border-color: var(--ink); }
-  @media (min-width: 768px) {
-    .syarat-grup { grid-template-columns: 1fr 1fr; gap: var(--space-4); align-items: start; }
+  .syarat { display: grid; gap: 48px; margin-top: clamp(64px, 8vw, 112px); }
+  .grup { display: grid; gap: 24px; }
+  h3 { font-size: clamp(1.5rem, 2.2vw, 2rem); font-weight: 700; letter-spacing: -0.02em; color: var(--marun-tua); }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px 48px; }
+  li { display: grid; grid-template-columns: 22px 1fr; gap: 14px; align-items: start; }
+  li svg { width: 22px; height: 22px; margin-top: 3px; fill: var(--marun); }
+  .lanjut { display: grid; gap: 20px; padding-top: 32px; border-top: 1px solid var(--garis); }
+  .lanjut p { max-width: 60ch; font-size: 1.125rem; }
+  .lanjut-aksi { display: flex; flex-wrap: wrap; gap: 12px; }
+  @media (min-width: 960px) {
+    .grup { grid-template-columns: 4fr 8fr; gap: 48px; }
+    ul { grid-template-columns: 1fr 1fr; }
+    .lanjut { grid-template-columns: 1fr auto; align-items: center; }
   }
 </style>

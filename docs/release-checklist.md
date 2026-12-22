@@ -21,7 +21,9 @@ Isi tiap kotak dengan bukti (tangkapan layar, URL, tanggal, nama pelaksana). Kot
 ## 3. Form SMTP Hostinger (SEC-1, SEC-5)
 
 - [ ] Mailbox pengirim dibuat di hPanel; `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_TO` diisi di env hPanel oleh pemilik. Tidak ada kredensial di repo (gitleaks bersih).
-- [ ] Branch yang dipilih di hPanel memuat perubahan Node.js SSR (saat ini `rak-vhs`, bukan `main`); entry file `dist/server/entry.mjs`.
+- [ ] Branch di hPanel `main`, entry file `dist/server/entry.mjs`, versi Node memenuhi `engines` `astro` di `package-lock.json`.
+- [ ] Sebelum merge ke `main`: auto-deploy dibekukan atau cadangan `public_html` (termasuk folder OJS tiga jurnal) sudah dibuat dan diuji (audit H-02, paket P1/P2).
+- [ ] POST dengan `Origin` apex tanpa `Sec-Fetch-Site` membalas 400, bukan 403; edge menimpa `X-Forwarded-For` (docs/hosting-hostinger.md bagian 4).
 - [ ] Kirim satu submission uji dari domain produksi: email masuk ke `MAIL_TO`, Reply-To = email pengirim, dan URL akhir `/terima-kasih/`.
 - [ ] Kirim satu submission dengan `botcheck` terisi (curl): tidak ada email masuk.
 - [ ] `curl -I` produksi pada halaman, aset `/_astro/`, 404, dan `POST /api/kirim/` menampilkan CSP (`form-action 'self'`), nosniff, Referrer-Policy, `X-Frame-Options: DENY`.
@@ -54,9 +56,8 @@ Ulangi tiap bulan setelah rilis:
 - [ ] `curl -I` produksi menampilkan CSP, `X-Content-Type-Options: nosniff`, dan `Referrer-Policy` (dikirim server Node, bukan `.htaccess`).
 - [ ] Rollback (deploy ulang commit/tag sebelumnya atau `git revert`) sudah dicoba sekali; tanggal dicatat di README.
 
-## 7. Rak jurnal (rak.js, keputusan 2026-11-16)
+## 7. Hero dan tampilan (keputusan 2026-12-22)
 
-- [ ] Header CSP produksi (`curl -I`) tidak diubah, dan konsol bersih dari pelanggaran CSP di desktop dan mobile saat rak dipakai (geser, buka detail, tutup).
-- [ ] Tanpa JS (matikan JavaScript di browser): tiga jurnal tampil sebagai deret statis dengan satu sampul terbuka, tab dan tombol rak tidak muncul.
-- [ ] Sampul dan punggung tipografis diganti gambar asli penerbit bila sudah ada (`sampul` bukan `[verify]`); tombol "Lihat jurnal" muncul hanya bila `link` berupa URL https.
-- [ ] Cek visual 1440 px dan 375 px, `prefers-reduced-motion: reduce`, dan keyboard (kiri/kanan, Enter, Escape, fokus kembali ke tombol putar).
+- [ ] Header CSP produksi (`curl -I`) tidak diubah, dan konsol bersih di desktop dan ponsel.
+- [ ] Tiga lembar hero menaut ke halaman submissions jurnal yang benar; tautan template .docx menjawab 200.
+- [ ] Tanpa JS dan dengan reduced motion: kipas langsung terbuka, semua isi terbaca.

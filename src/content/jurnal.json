@@ -1,12 +1,15 @@
 [
   {
-    "id": "bitechnos",
-    "nama": "BITECHNOS: Journal of Applied Science, Engineering, and Digital Innovation",
+    "id": "beconex",
+    "nama": "BECONEX: Journal of Business, Economics, and Management",
     "issn": null,
-    "bidang": "Sains terapan, teknik, dan inovasi digital",
-    "ringkasan": "Riset sains terapan, teknik, teknologi, dan inovasi digital: informatika, AI, industri, energi terbarukan, IoT, hingga teknologi pertanian dan pangan.",
+    "bidang": "Bisnis, ekonomi, dan manajemen",
+    "ringkasan": "Riset empiris, konseptual, dan terapan bidang bisnis, ekonomi, dan manajemen: pemasaran, SDM, keuangan, akuntansi, ekonomi digital, kewirausahaan, dan UMKM.",
     "status": "terbit",
-    "unggulan": false,
+    "logo": "jurnal/beconex.png",
+    "link": "https://beconex.biadenrekacipta.com/",
+    "template": "https://beconex.biadenrekacipta.com/plugins/themes/beconexTheme/assets/manuscript-template.docx",
+    "unggulan": true,
     "urutan": 1
   },
   {
@@ -16,17 +19,23 @@
     "bidang": "Pendidikan, ilmu sosial, dan humaniora",
     "ringkasan": "Riset pendidikan, ilmu sosial, dan humaniora: kurikulum dan pembelajaran, teknologi pendidikan, komunikasi, kebijakan publik, bahasa, sastra, sejarah, dan budaya.",
     "status": "terbit",
-    "unggulan": false,
+    "logo": "jurnal/bedsocart.png",
+    "link": "https://bedsocart.biadenrekacipta.com/",
+    "template": "https://bedsocart.biadenrekacipta.com/plugins/themes/bedsocartTheme/assets/manuscript-template.docx",
+    "unggulan": true,
     "urutan": 2
   },
   {
-    "id": "beconex",
-    "nama": "BECONEX: Journal of Business, Economics, and Management",
+    "id": "bitechnos",
+    "nama": "BITECHNOS: Journal of Applied Science, Engineering, and Digital Innovation",
     "issn": null,
-    "bidang": "Bisnis, ekonomi, dan manajemen",
-    "ringkasan": "Riset empiris, konseptual, dan terapan bidang bisnis, ekonomi, dan manajemen: pemasaran, SDM, keuangan, akuntansi, ekonomi digital, kewirausahaan, dan UMKM.",
+    "bidang": "Sains terapan, teknik, dan inovasi digital",
+    "ringkasan": "Riset sains terapan, teknik, teknologi, dan inovasi digital: informatika, AI, industri, energi terbarukan, IoT, hingga teknologi pertanian dan pangan.",
     "status": "terbit",
-    "unggulan": false,
+    "logo": "jurnal/bitechnos.png",
+    "link": "https://bitechnos.biadenrekacipta.com/",
+    "template": "https://bitechnos.biadenrekacipta.com/plugins/themes/bitechnosTheme/assets/manuscript-template.docx",
+    "unggulan": true,
     "urutan": 3
   }
 ]

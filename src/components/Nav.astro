@@ -1,71 +1,58 @@
 ---
 import type { Section } from '../lib/sections';
+import Logo from './Logo.astro';
+// FR-2: tautan hanya ke section yang tampil; menu ponsel <details> tanpa JS.
 interface Props {
   nama: string;
-  sections: Section[];
-  jumlahJurnal?: number;
+  sections?: Section[]; // kosong di halaman selain beranda: hanya logo dan tombol
 }
-const { nama, sections, jumlahJurnal = 0 } = Astro.props;
+const { nama, sections = [] } = Astro.props;
+const beranda = sections.length > 0;
+const bisaAjukan = !beranda || sections.some((s) => s.id === 'ajukan');
+// Tanya CS sudah jadi tombol di hero dan section sendiri; di desktop cukup lewat halaman, di ponsel ikut menu.
+const utama = sections.filter((s) => s.id !== 'tanya');
 ---
 <header class="nav">
   <div class="wrap nav-in">
-    <nav aria-label="Navigasi utama" class="nav-kiri">
-      {/* ponytail: dua daftar (inline di desktop, <details> di mobile) tanpa JS. Satu <details> yang dipaksa terbuka di desktop butuh ::details-content yang belum merata di browser. */}
+    <a class="nav-brand" href="/" aria-label={`${nama}, ke beranda`}><Logo /><span class="sr">{nama}</span></a>
+    {/* ponytail: dua daftar (inline di desktop, <details> di ponsel) tanpa JS. Satu <details> yang dipaksa terbuka di desktop butuh ::details-content yang belum merata di browser. */}
+    {beranda && <nav aria-label="Navigasi utama">
       <ul class="nav-desktop">
-        {sections.map((s) => <li><a class="nav-link lbl" href={`#${s.id}`}>{s.label}</a></li>)}
+        {utama.map((s) => <li><a class="nav-link" href={`#${s.id}`}>{s.label}</a></li>)}
       </ul>
       <details class="nav-mobile">
-        <summary class="box lbl">Menu</summary>
+        <summary><span class="nav-garis" aria-hidden="true"></span>Menu</summary>
         <ul class="nav-panel">
-          {sections.map((s) => <li><a class="nav-link lbl" href={`#${s.id}`}>{s.label}</a></li>)}
+          {sections.map((s) => <li><a href={`#${s.id}`}>{s.label}</a></li>)}
         </ul>
       </details>
-    </nav>
-    <a class="nav-brand" href="/" aria-label={`${nama}, beranda`}>
-      <span class="nav-logo">{nama}</span>
-      <span class="nav-sub">Penerbit jurnal ilmiah</span>
-    </a>
-    <p class="nav-fakta lbl">{jumlahJurnal > 0 ? `${jumlahJurnal} jurnal · terbit Juni & Desember` : 'Terbit Juni & Desember'}</p>
+    </nav>}
+    {bisaAjukan && <a class:list={["tombol", "nav-cta", { selalu: !beranda }]} href={beranda ? "#ajukan" : "/#ajukan"} data-umami-event="cta-ajukan">Ajukan naskah</a>}
   </div>
 </header>
 <style>
-  .nav {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    height: var(--header-h);
-    background: var(--paper);
-    border-bottom: 1px solid var(--rule);
-  }
-  .nav-in { height: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-2); }
-  .nav-kiri { justify-self: start; }
-  .nav-brand { display: grid; justify-items: center; gap: 5px; text-decoration: none; color: var(--cobalt); min-height: 44px; align-content: center; }
-  .nav-logo { font-size: 17px; letter-spacing: 0.04em; line-height: 1; }
-  .nav-sub { font-family: var(--sans); font-weight: 600; font-size: 9px; letter-spacing: 0.34em; padding-left: 0.34em; text-transform: uppercase; line-height: 1; }
-  .nav-fakta { display: none; margin: 0; justify-self: end; }
+  .nav { position: sticky; top: 0; z-index: 30; height: var(--header-h); background: var(--putih); border-bottom: 1px solid var(--garis); }
+  .nav-in { height: 100%; display: flex; align-items: center; gap: var(--space-3); }
+  .nav-brand { display: inline-flex; align-items: center; min-height: 48px; margin-right: auto; text-decoration: none; }
   ul { list-style: none; margin: 0; padding: 0; }
-  .nav-desktop { display: none; gap: var(--space-1); }
-  .nav-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; text-decoration: none; }
-  .nav-link:hover { color: var(--cobalt); }
-  .nav-mobile { position: static; }
-  summary { cursor: pointer; list-style: none; }
-  summary::-webkit-details-marker { display: none; }
-  .nav-panel {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: var(--header-h);
-    background: var(--paper);
-    border-bottom: 1px solid var(--rule);
-    padding: var(--space-1) var(--gutter) var(--space-2);
+  .nav-desktop { display: none; }
+  .nav-link { display: inline-flex; align-items: center; min-height: 48px; padding: 0 clamp(8px, 1.1vw, 16px); font-weight: 550; text-decoration: none; }
+  .nav-link:hover { color: var(--marun); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.4em; }
+  .nav-cta { display: none; min-height: 48px; white-space: nowrap; }
+  @media (min-width: 420px) {
+    .selalu { display: inline-flex; }
   }
-  .nav-panel .nav-link { width: 100%; }
-  @media (min-width: 768px) {
+  summary { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 4px; font-weight: 600; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .nav-garis { width: 20px; height: 10px; border-block: 2px solid var(--marun); transition: height 180ms var(--lepas); }
+  details[open] .nav-garis { height: 2px; border-bottom: 0; }
+  .nav-panel { position: absolute; inset: var(--header-h) 0 auto; padding: var(--space-1) var(--gutter) var(--space-3); background: var(--putih); border-bottom: 1px solid var(--garis); }
+  .nav-panel a { display: flex; align-items: center; min-height: 52px; font-size: 1.25rem; font-weight: 600; text-decoration: none; }
+  @media (min-width: 640px) {
+    .nav-cta { display: inline-flex; }
+  }
+  @media (min-width: 960px) {
     .nav-desktop { display: flex; }
     .nav-mobile { display: none; }
-    .nav-logo { font-size: 22px; }
-  }
-  @media (min-width: 1100px) {
-    .nav-fakta { display: block; }
   }
 </style>

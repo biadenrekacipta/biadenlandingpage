@@ -18,6 +18,10 @@ const ogImage = new URL('/og.png', Astro.site).href;
 <title>{title}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
+<!-- H-10: lambang penerbit, dibuat scripts/make-favicon.mjs. -->
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <meta property="og:type" content="website" />
 <meta property="og:locale" content="id_ID" />
 <meta property="og:title" content={title} />
@@ -31,5 +35,5 @@ const ogImage = new URL('/og.png', Astro.site).href;
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={ogImage} />
 {noindex && <meta name="robots" content="noindex" />}
-<link rel="preload" href="/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/gantari-latin.woff2" as="font" type="font/woff2" crossorigin />
+<meta name="theme-color" content="#ffffff" />

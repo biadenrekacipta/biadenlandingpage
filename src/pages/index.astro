@@ -2,12 +2,10 @@
 import { getEntry, getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
-import Rak from '../components/Rak.astro';
 import Profil from '../components/Profil.astro';
 import Alur from '../components/Alur.astro';
 import Alasan from '../components/Alasan.astro';
 import Penutup from '../components/Penutup.astro';
-import Pemisah from '../components/Pemisah.astro';
 import Katalog from '../components/Katalog.astro';
 import Testimoni from '../components/Testimoni.astro';
 import Faq from '../components/Faq.astro';
@@ -61,22 +59,16 @@ const description = `Penerbit buku dan jurnal akademik ${site.nama}. Lihat profi
 <Base title={title} description={description}>
   <Nav slot="header" nama={site.nama} sections={ada} />
   <JsonLd data={ld} />
-  <div class="beranda">
-    <div class="wrap hero-wrap">
-      <Hero />
-    </div>
-    <Rak />
-    <div class="wrap isi">
-      <Pemisah />
-      {tampil('ajukan') && <Ajukan />}
-      {tampil('profil') && <Profil />}
-      <Alasan />
-      {tampil('alur') && <Alur />}
-      {tampil('katalog') && <Katalog />}
-      {tampil('testimoni') && <Testimoni />}
-      {tampil('faq') && <Faq />}
-      <Penutup />
-      {tampil('tanya') && <FormTanya />}
-    </div>
+  <Hero />
+  {tampil('ajukan') && <Ajukan />}
+  <div class="wrap">
+    {tampil('alur') && <Alur />}
+    {tampil('profil') && <Profil />}
+    <Alasan />
+    {tampil('katalog') && <Katalog />}
+    {tampil('testimoni') && <Testimoni />}
+    {tampil('faq') && <Faq />}
+    <Penutup />
+    {tampil('tanya') && <FormTanya />}
   </div>
 </Base>

@@ -15,12 +15,11 @@ const umamiId = import.meta.env.PUBLIC_UMAMI_ID;
 <html lang="id">
   <head>
     <Head title={title} description={description} noindex={noindex} />
-    <script is:inline src="/halaman.js"></script>
     {/* H-12: data-domains supaya kunjungan localhost, lhci, dan pratinjau tidak terhitung. */}
     {umamiId && <script defer src="https://cloud.umami.is/script.js" data-website-id={umamiId} data-domains="biadenrekacipta.com,www.biadenrekacipta.com"></script>}
   </head>
   <body>
-    <a class="skip lbl" href="#main">Lewati ke konten</a>
+    <a class="skip" href="#main">Lewati ke konten</a>
     <slot name="header" />
     <main id="main" tabindex="-1"><slot /></main>
     <Footer />

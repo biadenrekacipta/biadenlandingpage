@@ -1,18 +1,11 @@
 /* H-13: gaya halaman galat /api/kirim/ (400, 413, 415, 429, 502, 503).
    Berkas eksternal karena CSP menolak style inline. Token dan font sama dengan src/styles/tokens.css (GR-12). */
 @font-face {
-  font-family: 'Newsreader';
+  font-family: 'Gantari';
   font-style: normal;
-  font-weight: 400;
+  font-weight: 100 900;
   font-display: swap;
-  src: url('/fonts/newsreader-latin.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Inter Tight';
-  font-style: normal;
-  font-weight: 500 600;
-  font-display: swap;
-  src: url('/fonts/inter-tight-latin.woff2') format('woff2');
+  src: url('/fonts/gantari-latin.woff2') format('woff2');
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -20,22 +13,21 @@ body {
   max-width: 40rem;
   margin: 0 auto;
   padding: 64px 16px;
-  background: #edebe6;
-  color: #141414;
-  font-family: 'Newsreader', Georgia, serif;
+  background: #ffffff;
+  color: #2a1519;
+  font-family: 'Gantari', system-ui, sans-serif;
   font-size: 18px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
-h1 { margin: 0 0 16px; font-weight: 400; font-size: clamp(28px, 6vw, 40px); line-height: 1.1; letter-spacing: -0.02em; }
+h1 { margin: 0 0 16px; font-weight: 700; color: #4f0713; font-size: clamp(28px, 6vw, 40px); line-height: 1.1; letter-spacing: -0.02em; }
 p { margin: 0 0 16px; }
 a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font-family: 'Inter Tight', system-ui, sans-serif;
   font-weight: 600;
   font-size: 15px;
-  color: #1f3fb0;
+  color: #710c1d;
 }
-a:focus-visible { outline: 2px solid #1f3fb0; outline-offset: 3px; }
+a:focus-visible { outline: 2px solid #710c1d; outline-offset: 3px; }

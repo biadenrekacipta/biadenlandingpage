@@ -8,9 +8,9 @@ export interface Section {
 
 // Urutan = urutan di halaman.
 const SEMUA: readonly Section[] = [
-  { id: 'ajukan', label: 'Ajukan Naskah' },
-  { id: 'profil', label: 'Profil' },
-  { id: 'alur', label: 'Alur Terbit' },
+  { id: 'ajukan', label: 'Jurnal' },
+  { id: 'alur', label: 'Alur' },
+  { id: 'profil', label: 'Tentang' },
   { id: 'katalog', label: 'Katalog' },
   { id: 'testimoni', label: 'Testimoni' },
   { id: 'faq', label: 'FAQ' },

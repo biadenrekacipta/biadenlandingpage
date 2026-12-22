@@ -15,6 +15,7 @@ const site = defineCollection({
   loader: file('src/content/site.json'),
   schema: z.object({
     nama: text,
+    judul: z.string().min(1).max(60), // h1 beranda
     tagline: z.string().min(1).max(90),
     ringkasan: text,
     profil: text,
@@ -86,6 +87,7 @@ const jurnal = defineCollection({
     bidang: text,
     ringkasan: z.string().min(1).max(200),
     logo: text.optional(),
+    template: httpsUrl.nullable().optional(), // template naskah .docx di host jurnal
     link: httpsUrl.optional(),
     status,
     unggulan: z.boolean(),

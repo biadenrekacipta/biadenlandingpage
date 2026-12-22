@@ -1,0 +1,30 @@
+---
+import { LAMBANG, TULISAN } from '../lib/logo';
+// Logo penerbit: lambang di kiri, tulisan asli logo di kanan. `putih` = versi untuk bidang marun.
+interface Props {
+  putih?: boolean;
+}
+const { putih = false } = Astro.props;
+const utama = putih ? '#FFFFFF' : '#710C1D';
+const emas = putih ? '#D8AA55' : '#B9822F';
+---
+<span class="logo" aria-hidden="true">
+  <svg class="lambang" viewBox={LAMBANG.viewBox} focusable="false">
+    <path fill={utama} fill-rule="evenodd" d={LAMBANG.marun} />
+    <path fill={emas} d={LAMBANG.emas} />
+  </svg>
+  <svg class="tulisan" viewBox={TULISAN.viewBox} focusable="false">
+    <path fill={utama} fill-rule="evenodd" d={TULISAN.marun} />
+    <path fill={emas} fill-rule="evenodd" d={TULISAN.emas} />
+  </svg>
+</span>
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 12px; }
+  .lambang { display: block; height: 48px; width: auto; aspect-ratio: 614 / 566; }
+  .tulisan { display: block; height: 34px; width: auto; aspect-ratio: 844 / 184; }
+  @media (max-width: 767px) {
+    .logo { gap: 10px; }
+    .lambang { height: 40px; }
+    .tulisan { height: 28px; }
+  }
+</style>

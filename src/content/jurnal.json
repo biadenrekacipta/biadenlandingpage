@@ -8,6 +8,7 @@
     "status": "terbit",
     "logo": "jurnal/beconex.png",
     "link": "https://beconex.biadenrekacipta.com/",
+    "template": "https://beconex.biadenrekacipta.com/plugins/themes/beconexTheme/assets/manuscript-template.docx",
     "unggulan": true,
     "urutan": 1
   },
@@ -20,6 +21,7 @@
     "status": "terbit",
     "logo": "jurnal/bedsocart.png",
     "link": "https://bedsocart.biadenrekacipta.com/",
+    "template": "https://bedsocart.biadenrekacipta.com/plugins/themes/bedsocartTheme/assets/manuscript-template.docx",
     "unggulan": true,
     "urutan": 2
   },
@@ -32,6 +34,7 @@
     "status": "terbit",
     "logo": "jurnal/bitechnos.png",
     "link": "https://bitechnos.biadenrekacipta.com/",
+    "template": "https://bitechnos.biadenrekacipta.com/plugins/themes/bitechnosTheme/assets/manuscript-template.docx",
     "unggulan": true,
     "urutan": 3
   }

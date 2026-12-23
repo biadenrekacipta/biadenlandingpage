@@ -2,9 +2,9 @@
 
 Keputusan pemilik (2026-11-16): situs berjalan sebagai aplikasi Node.js di Hostinger (Astro adapter `@astrojs/node`, mode `standalone`). Halaman tetap diprerender statis; hanya endpoint form `POST /api/kirim/` yang dinamis dan mengirim email lewat mailbox Hostinger (SMTP). Web3Forms tidak dipakai lagi. Jalur lama (statis Apache + `.htaccess`, branch `deploy`, FTPS) usang; lihat bagian 7.
 
-Status (2026-12-02): live sejak 2026-11-16 dari branch `main` dengan auto-deploy Git (commit `e0218f7`). Header produksi diverifikasi audit 2026-11-28. Uji form nyata dan rollback belum dilakukan.
+Status (2026-12-22): live sejak 2026-11-16 dari branch `main` dengan auto-deploy Git (commit `60ff7b0`, UI "Lembar terbuka"). Header produksi diverifikasi audit 2026-11-28. Uji form nyata dan rollback belum dilakukan.
 
-**Peringatan sebelum deploy berikutnya (audit H-02, paket P1/P2):** domain apex berbagi `public_html` dengan instalasi OJS tiga jurnal (`bitechnos`, `beconex_old`, `bedsocart_old`, symlink `beconex`, `bedsocart`). Belum terbukti deploy apex tidak menimpa folder itu. Bekukan auto-deploy `main` dan buat cadangan teruji dulu; perubahan disiapkan di branch, bukan di `main`.
+**Peringatan sebelum setiap deploy (audit H-02):** domain apex berbagi `public_html` dengan OJS tiga jurnal (folder `bitechnos`, symlink `beconex` dan `bedsocart`). Setiap push ke `main` memicu deploy, termasuk perubahan dokumen. Pada deploy 2026-12-22, `bitechnos` dan kedua symlink utuh, tetapi dua folder yang bukan docroot subdomain (`beconex_old`, `bedsocart_old`) terhapus. Sebelum push ke `main`: daftar isi `public_html`, cadangkan SEMUA isinya yang bukan milik landing ke `~/backups/`, dan pastikan arsipnya terbaca. Sesudahnya: cek symlink, jumlah berkas `bitechnos`, dan `deploy.py cek`. Jangan menaruh berkas yang perlu disimpan di `public_html`. Siapkan perubahan di branch, bukan di `main`.
 
 ## 1. Pengaturan aplikasi Node.js di hPanel
 

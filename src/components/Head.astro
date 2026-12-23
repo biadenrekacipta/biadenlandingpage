@@ -15,6 +15,11 @@ const ogImage = new URL('/og.png', Astro.site).href;
 ---
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+{/* --latar di tokens.css; tema.js menyamakan keduanya bila pengunjung memilih mode. */}
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" data-warna="#ffffff #1e0a10" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1e0a10" data-warna="#ffffff #1e0a10" />
+{/* Sengaja memblokir dan sebelum CSS: tema terpasang sebelum halaman digambar. Berkas sendiri, jadi CSP tetap. */}
+<script is:inline src="/tema.js"></script>
 <title>{title}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
@@ -36,4 +41,3 @@ const ogImage = new URL('/og.png', Astro.site).href;
 <meta name="twitter:image" content={ogImage} />
 {noindex && <meta name="robots" content="noindex" />}
 <link rel="preload" href="/fonts/gantari-latin.woff2" as="font" type="font/woff2" crossorigin />
-<meta name="theme-color" content="#ffffff" />

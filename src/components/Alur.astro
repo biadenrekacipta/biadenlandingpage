@@ -40,14 +40,14 @@ const { wa } = kontakLinks(site, 'Halo, saya ingin menanyakan biaya dan jadwal p
   .jalur { position: relative; margin-top: 40px; }
   .busur { display: none; }
   .b-emas, .tegak { fill: var(--emas); }
-  .b-marun { fill: var(--marun); }
+  .b-marun { fill: var(--bentuk); }
   .tegak { position: absolute; left: 18px; top: 0; width: 8px; height: calc(100% - 64px); }
   .alur-list { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 32px; }
   .alur-item { position: relative; padding-left: 68px; min-height: 48px; }
-  .titik { position: absolute; left: 0; top: -8px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--marun); color: var(--putih); font-weight: 700; font-size: 1.125rem; line-height: 1; box-shadow: 0 0 0 5px var(--putih); }
+  .titik { position: absolute; left: 0; top: -8px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--bentuk); color: var(--putih); font-weight: 700; font-size: 1.125rem; line-height: 1; box-shadow: 0 0 0 5px var(--latar); }
   /* Langkah terakhir = terbit: titiknya emas. */
-  .alur-item:last-child .titik { background: var(--emas); color: var(--marun-tua); }
-  h3 { color: var(--marun-tua); }
+  .alur-item:last-child .titik { background: var(--emas); color: var(--teks-emas); }
+  h3 { color: var(--judul); }
   .alur-item p { margin-top: 8px; max-width: 46ch; }
   @media (min-width: 960px) {
     .kepala { width: 46%; }

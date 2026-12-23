@@ -48,31 +48,31 @@ import { TOPIK, POLA_WA } from '../lib/pengajuan.ts';
     </form>
 </section>
 <style>
-  #tanya { display: grid; gap: 48px; background: var(--marun-pucat); }
+  #tanya { display: grid; gap: 48px; background: var(--latar-2); }
   .langsung { display: grid; gap: 24px; align-content: start; }
   .tanya-lead { max-width: 44ch; font-size: 1.125rem; }
   .tanya-form { position: relative; display: grid; gap: 24px 20px; }
   .field { display: grid; gap: 8px; align-content: start; }
   label { font-weight: 600; font-size: 1rem; line-height: 1.4; }
-  .opsi { font-weight: 450; color: var(--tinta-2); }
+  .opsi { font-weight: 450; color: var(--teks-2); }
   input:not([type='checkbox']), select, textarea {
     width: 100%;
     min-height: 52px;
     padding: 12px 14px;
     font: inherit;
     line-height: 1.5;
-    color: var(--tinta);
-    background-color: var(--putih);
-    border: 1px solid #9c7f84; /* 3,5:1 di atas putih */
+    color: var(--teks);
+    background-color: var(--isian);
+    border: 1px solid var(--isian-garis);
     border-radius: 6px;
-    caret-color: var(--marun);
+    caret-color: var(--aksen);
   }
-  input:not([type='checkbox']):hover, select:hover, textarea:hover { border-color: var(--marun); }
+  input:not([type='checkbox']):hover, select:hover, textarea:hover { border-color: var(--aksen); }
   input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 0; }
   textarea { resize: vertical; }
-  .bantuan { font-size: 0.9375rem; color: var(--tinta-2); }
+  .bantuan { font-size: 0.9375rem; color: var(--teks-2); }
   .setuju { display: flex; gap: 14px; align-items: flex-start; }
-  .setuju input { width: 24px; height: 24px; margin: 10px 0 0; flex: none; accent-color: var(--marun); }
+  .setuju input { width: 24px; height: 24px; margin: 10px 0 0; flex: none; accent-color: var(--tombol); }
   .setuju label { padding-block: 10px; font-weight: 450; }
   /* Tautan inline di dalam label: area sentuh 44px tanpa mengubah tinggi baris (EC-1.9). */
   .setuju label a { display: inline-block; padding-block: 14px; margin-block: -14px; }

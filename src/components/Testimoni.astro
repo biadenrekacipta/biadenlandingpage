@@ -34,11 +34,11 @@ if (daftar.length === 0) console.warn('[BR-6] Testimoni: tidak ada item berizin'
   #testimoni { display: grid; gap: 40px; }
   .testi-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 48px; }
   figure { margin: 0; display: grid; gap: 20px; }
-  blockquote { margin: 0; max-width: 40ch; font-size: clamp(1.25rem, 1.8vw, 1.5rem); font-weight: 550; line-height: 1.4; letter-spacing: -0.01em; color: var(--marun-tua); }
+  blockquote { margin: 0; max-width: 40ch; font-size: clamp(1.25rem, 1.8vw, 1.5rem); font-weight: 550; line-height: 1.4; letter-spacing: -0.01em; color: var(--judul); }
   figcaption { display: grid; grid-template-columns: auto 1fr; column-gap: 16px; align-items: center; }
   figcaption :global(img) { grid-row: span 2; width: 64px; height: 64px; object-fit: cover; border-radius: 50%; }
   .testi-nama { font-weight: 650; }
-  .testi-peran { color: var(--tinta-2); font-size: 0.9375rem; }
+  .testi-peran { color: var(--teks-2); font-size: 0.9375rem; }
   @media (min-width: 768px) {
     .testi-list { grid-template-columns: repeat(2, 1fr); gap: 64px 48px; }
   }

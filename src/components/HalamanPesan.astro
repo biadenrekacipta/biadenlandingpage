@@ -16,8 +16,8 @@ const site = (await getEntry('site', 'site'))!.data;
   <div class="pesan">
     <div class="teks"><slot /></div>
     <svg viewBox={LAMBANG.viewBox} aria-hidden="true" focusable="false">
-      <path fill="#710C1D" fill-rule="evenodd" d={LAMBANG.marun} />
-      <path fill="#D8AA55" d={LAMBANG.emas} />
+      <path class="marun" fill-rule="evenodd" d={LAMBANG.marun} />
+      <path class="emas" d={LAMBANG.emas} />
     </svg>
   </div>
 </Base>
@@ -25,6 +25,8 @@ const site = (await getEntry('site', 'site'))!.data;
   .pesan { position: relative; overflow: clip; display: grid; align-items: center; gap: 48px; padding: clamp(56px, 8vw, 112px) var(--tepi); }
   .teks { position: relative; display: grid; gap: 24px; justify-items: start; }
   svg { width: 200px; height: auto; }
+  .marun { fill: var(--bentuk); }
+  .emas { fill: var(--emas); }
   @media (min-width: 960px) {
     .pesan { min-height: min(640px, calc(100svh - var(--header-h))); }
     .teks { max-width: 54%; }

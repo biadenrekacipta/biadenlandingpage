@@ -1,6 +1,7 @@
 ---
 import type { Section } from '../lib/sections';
 import Logo from './Logo.astro';
+import Tema from './Tema.astro';
 // FR-2: tautan hanya ke section yang tampil; menu ponsel <details> tanpa JS.
 interface Props {
   nama: string;
@@ -24,35 +25,42 @@ const utama = sections.filter((s) => s.id !== 'tanya');
         <summary><span class="nav-garis" aria-hidden="true"></span>Menu</summary>
         <ul class="nav-panel">
           {sections.map((s) => <li><a href={`#${s.id}`}>{s.label}</a></li>)}
+          <li class="nav-tema"><Tema baris /></li>
         </ul>
       </details>
     </nav>}
+    <div class:list={['tema-ikon', { selalu: !beranda }]}><Tema /></div>
     {bisaAjukan && <a class:list={["tombol", "nav-cta", { selalu: !beranda }]} href={beranda ? "#ajukan" : "/#ajukan"} data-umami-event="cta-ajukan">Ajukan naskah</a>}
   </div>
 </header>
 <style>
-  .nav { position: sticky; top: 0; z-index: 30; height: var(--header-h); background: var(--putih); border-bottom: 1px solid var(--garis); }
+  .nav { position: sticky; top: 0; z-index: 30; height: var(--header-h); background: var(--latar); border-bottom: 1px solid var(--garis); }
   .nav-in { height: 100%; display: flex; align-items: center; gap: var(--space-3); }
   .nav-brand { display: inline-flex; align-items: center; min-height: 48px; margin-right: auto; text-decoration: none; }
   ul { list-style: none; margin: 0; padding: 0; }
   .nav-desktop { display: none; }
   .nav-link { display: inline-flex; align-items: center; min-height: 48px; padding: 0 clamp(8px, 1.1vw, 16px); font-weight: 550; text-decoration: none; }
-  .nav-link:hover { color: var(--marun); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.4em; }
+  .nav-link:hover { color: var(--aksen); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.4em; }
+  /* Di beranda sempit tombol tema pindah ke panel Menu. */
+  .tema-ikon { display: none; margin-inline: -12px; }
+  .tema-ikon.selalu { display: flex; }
   .nav-cta { display: none; min-height: 48px; white-space: nowrap; }
   @media (min-width: 420px) {
-    .selalu { display: inline-flex; }
+    .nav-cta.selalu { display: inline-flex; }
   }
   summary { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 4px; font-weight: 600; cursor: pointer; list-style: none; }
   summary::-webkit-details-marker { display: none; }
-  .nav-garis { width: 20px; height: 10px; border-block: 2px solid var(--marun); transition: height 180ms var(--lepas); }
+  .nav-garis { width: 20px; height: 10px; border-block: 2px solid var(--aksen); transition: height 180ms var(--lepas); }
   details[open] .nav-garis { height: 2px; border-bottom: 0; }
-  .nav-panel { position: absolute; inset: var(--header-h) 0 auto; padding: var(--space-1) var(--gutter) var(--space-3); background: var(--putih); border-bottom: 1px solid var(--garis); }
+  .nav-panel { position: absolute; inset: var(--header-h) 0 auto; padding: var(--space-1) var(--gutter) var(--space-3); background: var(--latar); border-bottom: 1px solid var(--garis); }
   .nav-panel a { display: flex; align-items: center; min-height: 52px; font-size: 1.25rem; font-weight: 600; text-decoration: none; }
+  .nav-tema { display: none; margin-top: var(--space-1); padding-top: var(--space-1); border-top: 1px solid var(--garis); }
+  :global(.js) .nav-tema { display: block; }
   @media (min-width: 640px) {
     .nav-cta { display: inline-flex; }
   }
   @media (min-width: 960px) {
-    .nav-desktop { display: flex; }
+    .nav-desktop, .tema-ikon { display: flex; }
     .nav-mobile { display: none; }
   }
 </style>

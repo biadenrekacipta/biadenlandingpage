@@ -124,6 +124,7 @@ Bukti uji rollback: belum dilakukan (butuh deploy nyata). Catat tanggal dan comm
 - Validasi di server, honeypot `botcheck` (terisi = redirect sukses tanpa email), lalu rate limit di memori: 5 kiriman valid per IP per 10 menit dan plafon 30 kiriman valid per 10 menit untuk semua pengunjung. Kiriman tidak valid tidak dihitung. Sukses: redirect 303 ke `/terima-kasih/`.
 - Body dibatasi 10 KiB oleh adapter (`bodySizeLimit` di `astro.config.mjs`), termasuk kiriman chunked tanpa `Content-Length`; lebih dari itu 413 tanpa dibaca penuh.
 - `security.allowedDomains` (apex dan `www`, https) membuat Astro mempercayai `X-Forwarded-Host/Proto/For` dari proxy Hostinger: `Origin` dibandingkan dengan domain asli (browser tanpa `Sec-Fetch-Site` tidak lagi 403) dan IP limiter diambil dari `X-Forwarded-For`. Syarat: edge menimpa `X-Forwarded-For`; lihat docs/hosting-hostinger.md bagian 4.
+- Mode gelap: `public/tema.js` (pilihan pengunjung) dan token peran di `src/styles/tokens.css`. Berkas `tema.js` tidak ber-hash; purge CDN sesudah mengubahnya.
 - Halaman galat (400, 413, 415, 429, 502, 503) memakai `public/galat.css` (CSP menolak gaya inline).
 - Email dikirim lewat nodemailer ke `MAIL_TO` dari mailbox `SMTP_USER`; `Reply-To` = email pengirim form. SMTP kosong: tidak mengirim, halaman 503, log peringatan.
 - Kredensial SMTP hanya di env hPanel; jangan di-commit (GR-7).

@@ -16,8 +16,8 @@ const semboyan = site.tagline.split(/,\s*/);
   <TepiBusur />
   <div class="isi">
     <svg class="lambang" viewBox={LAMBANG.viewBox} aria-hidden="true" focusable="false">
-      <path fill="#FFFFFF" fill-rule="evenodd" d={LAMBANG.marun} />
-      <path fill="#D8AA55" d={LAMBANG.emas} />
+      <path class="putih" fill-rule="evenodd" d={LAMBANG.marun} />
+      <path class="emas" d={LAMBANG.emas} />
     </svg>
     <div class="pembuka">
       <h2 id="profil-title">Tentang {site.nama}</h2>
@@ -70,18 +70,20 @@ const semboyan = site.tagline.split(/,\s*/);
 <style>
   #profil { color: var(--putih); }
   /* Hanya sumbu x yang dipotong: lambang boleh naik ke bawah busur. */
-  .isi { position: relative; overflow-x: clip; display: grid; gap: clamp(56px, 7vw, 96px); padding: 24px var(--tepi) clamp(72px, 9vw, 128px); background: var(--marun-tua); }
+  .isi { position: relative; overflow-x: clip; display: grid; gap: clamp(56px, 7vw, 96px); padding: 24px var(--tepi) clamp(72px, 9vw, 128px); background: var(--bidang); }
   h2, h3 { color: var(--putih); }
   .pembuka { position: relative; display: grid; gap: 24px; }
   .profil-lead { max-width: 52ch; font-size: 1.1875rem; }
   .semboyan { display: grid; margin-top: 16px; color: var(--emas); font-size: clamp(1.625rem, 3.4vw, 3rem); font-weight: 650; line-height: 1.12; letter-spacing: -0.025em; }
   /* Lambang logo besar, terpotong tepi kanan: satu-satunya hiasan bidang ini. */
   .lambang { position: absolute; }
+  .putih { fill: var(--putih); }
+  .emas { fill: var(--emas); }
   .arah { position: relative; display: grid; gap: 40px; }
   .arah > div { display: grid; gap: 16px; align-content: start; }
   .visi p { font-size: 1.1875rem; line-height: 1.5; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
-  .arah li { padding-top: 14px; border-top: 1px solid rgb(255 255 255 / 0.22); }
+  .arah li { padding-top: 14px; border-top: 1px solid var(--garis-bidang); }
   .arah li:first-child { padding-top: 0; border-top: 0; }
   .legal { display: grid; gap: 16px; }
   .legal-item { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; }

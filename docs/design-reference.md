@@ -10,7 +10,7 @@ Sumber gambar: `assets/Biaden Reka Cipta/Logo/Logo Penerbit.jpg` di luar repo; h
 - Lembar selalu keluar layar pada lebar >= 768px. Di ponsel ujungnya melengkung dan hanya memuat nama jurnal.
 - Geometri lembar di `src/lib/lembar.ts`. Tepi section marun memakai satu busur (`TepiBusur.astro`), dua kali: `#profil` dan footer.
 - Panel jurnal memuat satu bayangan lembar kecil di sudut kanan bawah, di luar jalur teks.
-- Tanpa JavaScript sendiri.
+- Satu skrip sendiri, `public/tema.js`, hanya untuk mode gelap (keputusan 2026-12-23).
 
 ## Art direction
 
@@ -29,7 +29,22 @@ Dasar: logo penerbit (`F:\biadenrekacipta\assets\Biaden Reka Cipta\Logo\Logo Pen
 | Marun pucat | `#FAF1F2` | satu bidang tenang saja (form), bukan latar umum |
 | Jurnal | BECONEX `#910B25`, BEDSOCART `#660277`, BITECHNOS `#062E5D` | hanya untuk hal milik jurnal itu |
 BECONEX dekat dengan marun penerbit: bedakan dengan foto dan aksen emasnya `#D79B10`, dan jangan taruh lembar BECONEX di atas bidang marun.
-Kontras teks minimal 4.5:1. Mode terang saja.
+Kontras teks minimal 4.5:1, komponen 3:1.
+
+### Mode gelap (keputusan 2026-12-23)
+Marun sangat tua, bukan hitam netral, supaya tetap terbaca sebagai logo penerbit. Nilai lengkap ada di `src/styles/tokens.css`; komponen hanya memakai token peran.
+| Peran | Terang | Gelap |
+|---|---|---|
+| `--latar` / `--latar-2` | `#FFFFFF` / `#FAF1F2` | `#1E0A10` / `#2C131B` |
+| `--judul` / `--teks` / `--teks-2` | `#4F0713` / `#2A1519` / `#6A4F54` | `#FBEFF1` / `#EADCDF` / `#BFA9AE` |
+| `--aksen` (tautan, tanda) | `#710C1D` | `#F2A3AF` |
+| `--tombol` / `--tombol-teks` | `#710C1D` / `#FFFFFF` | `#D8AA55` / `#2A1519` |
+| `--bidang` (Tentang, footer) | `#4F0713` | `#521324` |
+| `--bentuk` (bilah, titik alur, lambang besar) | `#710C1D` | `#A92A42` |
+- Lembar foto hero dan panel jurnal sama di kedua mode. Logo header memakai versi putih dan emas di mode gelap.
+- Emas di mode gelap: tombol utama, fokus, dan garis lembar. Tidak dipakai untuk menghias.
+- Logo mitra mendapat plat putih di mode gelap.
+- Blok gelap ditulis dua kali di `tokens.css`; tes gagal bila keduanya berbeda.
 
 ### Huruf
 Satu keluarga: **Gantari** (Lafontype, perancang Indonesia, OFL, variable). Simpan sendiri sebagai woff2 subset latin + LICENSE; hapus berkas Newsreader dan Inter Tight. Serif hanya ada di logo.

@@ -60,6 +60,14 @@ Pemilik menolak UI lama dan menyerahkan art direction. Arah baru "Lembar terbuka
 - [TC-7] (diubah) Situs tidak lagi mengirim JavaScript sendiri. Script yang boleh ada hanya Umami dan JSON-LD.
 - Nama tampil: "PT Biaden Reka Cipta". Title tetap memuat "Penerbit Buku dan Jurnal Akademik".
 
+## Keputusan 2026-12-23: mode gelap (menggantikan bagian lain yang bertentangan)
+
+Pemilik meminta mode gelap seperti di tiga situs jurnal.
+- The system shall mengikuti setelan perangkat sampai pengunjung menekan tombol "Mode gelap"; sesudah itu pilihannya menang dan disimpan di `localStorage` peramban (`biaden-tema`: `light` atau `dark`). Penyimpanan yang diblokir tidak memunculkan galat.
+- Tombol `role="switch"`: ikon di header pada lebar >= 960px dan di halaman tanpa menu; baris di panel Menu pada beranda di bawah 960px.
+- [TC-6], [TC-7] (diubah) Satu skrip sendiri, `public/tema.js`, dimuat biasa di `<head>` sebelum CSS supaya tidak ada kilatan. CSP tidak berubah dan tidak ada skrip inline. Tanpa JS, warna ikut perangkat dan tombolnya tersembunyi.
+- Warna di komponen hanya lewat token peran di `src/styles/tokens.css`. Halaman galat `/api/kirim/` ikut perangkat saja. Hasil cetak selalu terang.
+
 ## 2. Business Case & Go/No-Go
 
 Semua angka adalah estimasi. Tidak ada yang diberikan di brief, jadi semua `[verify]`.

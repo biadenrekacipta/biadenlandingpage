@@ -783,8 +783,8 @@ test('SEO-7: teks hero, alur, dan katalog ada di HTML hasil build (tanpa JS)', (
   for (const j of jurnal) assert.ok(teks.includes(j.nama), `nama jurnal "${j.nama}" tidak ada di HTML`);
   // Tidak ada hasil render sisi klien: konten tidak boleh bergantung pada <script> non-JSON-LD, kecuali Umami.
   for (const m of html.matchAll(/<script\b([^>]*)>/g)) {
-    // Keputusan 2026-12-22: situs tidak mengirim skrip sendiri; pengecualian /rak.js dan /halaman.js dicabut.
-    assert.ok(/application\/ld\+json/.test(m[1]) || /cloud\.umami\.is/.test(m[1]), `script tak terduga: ${m[0]}`);
+    // Keputusan 2026-12-23: satu-satunya skrip sendiri adalah /tema.js (mode gelap), yang tidak menulis konten.
+    assert.ok(/application\/ld\+json/.test(m[1]) || /cloud\.umami\.is/.test(m[1]) || m[1] === ' src="/tema.js"', `script tak terduga: ${m[0]}`);
   }
 });
 
@@ -890,4 +890,112 @@ test('H-14: aria-label nav-brand memuat teks terlihat', () => {
   const label = a.match(/aria-label="([^"]+)"/)?.[1] ?? '';
   const terlihat = a.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   assert.ok(label.toLowerCase().includes(terlihat.toLowerCase()), `"${label}" tidak memuat "${terlihat}"`);
+});
+
+// Mode gelap (keputusan 2026-12-23).
+const semuaCss = () => walk(join(dist, '_astro'), '.css').map((f) => readFileSync(f, 'utf8')).join('\n');
+const deklarasi = (isi) => isi.split(';').map((d) => d.trim()).filter(Boolean);
+
+test('mode gelap: blok pilihan pengunjung dan blok setelan perangkat sama persis, dan tiap tokennya ada di mode terang', () => {
+  const css = readFileSync(join(root, 'src/styles/tokens.css'), 'utf8');
+  const pilihan = /@media screen \{\s*:root\[data-theme='dark'\] \{([^}]*)\}/.exec(css);
+  const perangkat = /@media screen and \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme='light'\]\) \{([^}]*)\}/.exec(css);
+  assert.ok(pilihan && perangkat, 'salah satu blok gelap tidak ada');
+  assert.deepEqual(deklarasi(pilihan[1]), deklarasi(perangkat[1]));
+  const nama = (isi) => deklarasi(isi.replace(/\/\*[\s\S]*?\*\//g, '')).map((d) => d.split(':')[0].trim());
+  const terang = /Warna menurut peran[\s\S]*?\*\/([\s\S]*?)--huruf/.exec(css)[1];
+  assert.deepEqual(nama(pilihan[1]), nama(terang), 'token peran terang dan gelap tidak berpasangan');
+});
+
+test('mode gelap: tidak ada warna tetap di komponen dan halaman, semua lewat token', () => {
+  for (const f of walk(join(root, 'src'), '.astro')) {
+    const isi = readFileSync(f, 'utf8').replace(/<meta name="theme-color"[^>]*>/g, '');
+    const gaya = (/<style>([\s\S]*?)<\/style>/.exec(isi)?.[1] ?? '').replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.ok(!/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i.test(gaya), `${f}: warna tetap di <style>`);
+    assert.ok(!/\b(fill|stroke|stop-color)="#/i.test(isi), `${f}: warna tetap di SVG`);
+  }
+});
+
+test('mode gelap: tiap token warna yang dipakai memang ada', () => {
+  const css = semuaCss() + readFileSync(join(dist, 'galat.css'), 'utf8');
+  const ada = new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
+  for (const m of css.matchAll(/var\((--[\w-]+)/g)) assert.ok(ada.has(m[1]), `${m[1]} tidak pernah ditetapkan`);
+});
+
+test('mode gelap: tema.js dimuat biasa di <head> sebelum CSS, theme-color cocok dengan latar kedua mode', () => {
+  const css = readFileSync(join(root, 'src/styles/tokens.css'), 'utf8');
+  const [terang, gelap] = [...css.matchAll(/--latar: (#[0-9a-f]{6});/g)].map((m) => m[1]);
+  for (const [p, html] of htmlFiles()) {
+    const head = /<head>[\s\S]*?<\/head>/.exec(html)[0];
+    const skrip = head.indexOf('<script src="/tema.js"></script>');
+    assert.ok(skrip > 0, `${p}: tema.js tidak ada, atau memakai defer/async/module`);
+    assert.ok(skrip < head.indexOf('rel="stylesheet"'), `${p}: tema.js harus sebelum CSS`);
+    const meta = [...head.matchAll(/<meta name="theme-color" media="\(prefers-color-scheme: (\w+)\)" content="([^"]+)" data-warna="([^"]+)">/g)].map((m) => m.slice(1));
+    assert.deepEqual(meta, [['light', terang, `${terang} ${gelap}`], ['dark', gelap, `${terang} ${gelap}`]], p);
+    assert.ok(head.indexOf('name="theme-color"') < skrip, `${p}: theme-color harus sebelum tema.js`);
+  }
+});
+
+test('mode gelap: dua tombol di beranda (ikon dan baris menu), satu di halaman lain, bernama tetap "Mode gelap"', () => {
+  for (const [p, html] of htmlFiles()) {
+    const tombol = [...html.matchAll(/<button\b[^>]*\bdata-tema\b[^>]*>[\s\S]*?<\/button>/g)].map((m) => m[0]);
+    assert.equal(tombol.length, p.endsWith(join('client', 'index.html')) ? 2 : 1, p);
+    for (const t of tombol) {
+      assert.match(t, /type="button"/);
+      assert.match(t, /role="switch"/);
+      assert.match(t, /aria-checked="false"/);
+      assert.equal(t.replace(/<[^>]+>/g, '').trim(), 'Mode gelap');
+    }
+  }
+});
+
+// Peramban tiruan secukupnya untuk public/tema.js; perilaku di peramban asli diuji manual (docs/release-checklist.md bagian 7).
+const jalankanTema = ({ gelap = false, simpan = {}, blokir = false } = {}) => {
+  const dengar = {};
+  const pasang = (n) => (j, f) => (dengar[`${n}:${j}`] = f);
+  const elemen = (atribut) => ({ atribut, getAttribute: (k) => atribut[k] ?? null, setAttribute: (k, v) => (atribut[k] = v), removeAttribute: (k) => delete atribut[k] });
+  const akar = { ...elemen({}), classList: { add() {} } };
+  const tombol = [elemen({}), elemen({})];
+  const meta = ['light', 'dark'].map((m) => elemen({ media: `(prefers-color-scheme: ${m})`, 'data-warna': 'T G' }));
+  const perangkat = { matches: gelap, addEventListener: pasang('perangkat') };
+  const tolak = () => { throw new Error('SecurityError'); };
+  const localStorage = blokir ? { getItem: tolak, setItem: tolak } : { getItem: (k) => simpan[k] ?? null, setItem: (k, v) => (simpan[k] = v) };
+  const window = { matchMedia: () => perangkat, addEventListener: pasang('window') };
+  const document = { documentElement: akar, addEventListener: pasang('document'), querySelectorAll: (s) => (s === '[data-tema]' ? tombol : meta) };
+  new Function('window', 'document', 'localStorage', readFileSync(join(root, 'public/tema.js'), 'utf8'))(window, document, localStorage);
+  return {
+    simpan, perangkat,
+    klik: () => dengar['document:click']({ target: { closest: () => tombol[0] } }),
+    picu: (n, e = {}) => dengar[n](e),
+    keadaan: () => [akar.atribut['data-theme'] ?? null, tombol.map((t) => t.atribut['aria-checked']).join(), meta.map((m) => m.content).join('')],
+  };
+};
+
+test('mode gelap: tanpa pilihan ikut perangkat, juga saat setelan perangkat berubah', () => {
+  const t = jalankanTema();
+  assert.deepEqual(t.keadaan(), [null, 'false,false', 'TG']);
+  t.perangkat.matches = true;
+  t.picu('perangkat:change');
+  assert.deepEqual(t.keadaan(), [null, 'true,true', 'TG']);
+  assert.deepEqual(t.simpan, {});
+});
+
+test('mode gelap: pilihan menang atas perangkat, tersimpan, dan nilai asing diabaikan', () => {
+  const t = jalankanTema({ gelap: true });
+  t.klik();
+  assert.deepEqual(t.keadaan(), ['light', 'false,false', 'TT']);
+  assert.deepEqual(t.simpan, { 'biaden-tema': 'light' });
+  t.picu('perangkat:change');
+  assert.deepEqual(t.keadaan(), ['light', 'false,false', 'TT']);
+  assert.deepEqual(jalankanTema({ simpan: { 'biaden-tema': 'dark' } }).keadaan(), ['dark', 'true,true', 'GG']);
+  assert.deepEqual(jalankanTema({ simpan: { 'biaden-tema': 'ungu' } }).keadaan(), [null, 'false,false', 'TG']);
+});
+
+test('mode gelap: penyimpanan diblokir tidak memunculkan galat dan tombol tetap bekerja', () => {
+  const t = jalankanTema({ blokir: true });
+  t.klik();
+  t.picu('window:pageshow', { persisted: true });
+  assert.deepEqual(t.keadaan(), ['dark', 'true,true', 'GG']);
+  t.klik();
+  assert.deepEqual(t.keadaan(), ['light', 'false,false', 'TT']);
 });

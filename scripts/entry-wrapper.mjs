@@ -4,13 +4,16 @@
 process.env.ASTRO_NODE_AUTOSTART = 'disabled';
 const { default: http } = await import('node:http');
 const { handler, options } = await import('./astro-entry.mjs');
-const { securityHeaders } = await import('./security-headers.mjs');
+const { securityHeaders, alihkanWww } = await import('./security-headers.mjs');
 
 const port = Number(process.env.PORT) || options.port || 8080;
 const host = process.env.HOST ?? (options.host === true ? '0.0.0.0' : options.host || 'localhost');
 
 const server = http.createServer((req, res) => {
   for (const [k, v] of Object.entries(securityHeaders(req.headers.host, req.url))) res.setHeader(k, v);
+  // P1: satu alamat saja. Dialihkan sebelum handler Astro; header keamanan di atas ikut terkirim.
+  const tujuan = alihkanWww(req.headers.host, req.method, req.url);
+  if (tujuan) { res.writeHead(301, { Location: tujuan }); res.end(); return; }
   // Cache immutable hanya untuk respons sukses; galat (mis. 404) tidak boleh ikut ter-cache.
   const tulis = res.writeHead;
   res.writeHead = function (status, ...rest) {

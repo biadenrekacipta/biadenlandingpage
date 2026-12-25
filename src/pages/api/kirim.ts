@@ -1,6 +1,8 @@
 import type { APIRoute } from 'astro';
 import nodemailer from 'nodemailer';
 import { validasi, susunEmail, buatLimiter } from '../../lib/pengajuan.ts';
+import { kontakLinks } from '../../lib/kontak.ts';
+import daftarSite from '../../content/site.json';
 
 // Hanya endpoint ini yang dirender saat request; semua halaman lain statis.
 export const prerender = false;
@@ -12,9 +14,19 @@ const izinkan = buatLimiter();
 // plafon ini membatasi email yang lolos dalam kasus itu. Naikkan bila pertanyaan sah mulai tertolak.
 const izinkanGlobal = buatLimiter(30);
 
+// P3: identitas dan kontak dari site.json (satu sumber, sama dengan Kontak.astro). Tanpa isian pengguna.
+const site = daftarSite[0]!;
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const { wa, mail } = kontakLinks(site);
+const kontak = [
+  mail ? `<li><a href="${esc(mail)}">Email ${esc(site.email)}</a></li>` : '',
+  wa ? `<li><a href="${esc(wa)}" rel="noopener noreferrer">WhatsApp ${esc(site.whatsapp)}</a></li>` : '',
+].join('');
+
+// tema.js sebelum CSS: pilihan tampilan pengunjung terpasang sebelum halaman digambar (CSP: skrip 'self', tanpa inline).
 const halaman = (status: number, judul: string, pesan: string) =>
   new Response(
-    `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${judul}</title><link rel="stylesheet" href="/galat.css"></head><body><h1>${judul}</h1><p>${pesan}</p><p><a href="/#tanya">Kembali ke form</a></p></body></html>`,
+    `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${judul}</title><script src="/tema.js"></script><link rel="stylesheet" href="/galat.css"></head><body><header><a class="merek" href="/">${esc(site.nama)}</a></header><main><h1>${judul}</h1><p>${pesan}</p><p><a href="/#tanya">Kembali ke form</a></p>${kontak ? `<div class="kontak"><p>Atau hubungi kami langsung:</p><ul>${kontak}</ul></div>` : ''}</main></body></html>`,
     { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } },
   );
 

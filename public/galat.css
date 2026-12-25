@@ -7,17 +7,21 @@
   font-display: swap;
   src: url('/fonts/gantari-latin.woff2') format('woff2');
 }
-:root { color-scheme: light; --latar: #ffffff; --teks: #2a1519; --judul: #4f0713; --aksen: #710c1d; }
-/* Ikut perangkat saja; halaman ini tidak memuat tema.js. */
+:root { color-scheme: light; --latar: #ffffff; --teks: #2a1519; --judul: #4f0713; --aksen: #710c1d; --garis: #e6d8da; }
+/* Pola sama dengan src/styles/tokens.css: pilihan pengunjung (tema.js) menang, tanpa pilihan ikut perangkat.
+   Dua blok gelap harus identik (dijaga tests/server.test.mjs). */
+@media screen {
+  :root[data-theme='dark'] { color-scheme: dark; --latar: #1e0a10; --teks: #eadcdf; --judul: #fbeff1; --aksen: #f2a3af; --garis: #573540; }
+}
 @media screen and (prefers-color-scheme: dark) {
-  :root { color-scheme: dark; --latar: #1e0a10; --teks: #eadcdf; --judul: #fbeff1; --aksen: #f2a3af; }
+  :root:not([data-theme='light']) { color-scheme: dark; --latar: #1e0a10; --teks: #eadcdf; --judul: #fbeff1; --aksen: #f2a3af; --garis: #573540; }
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   max-width: 40rem;
   margin: 0 auto;
-  padding: 64px 16px;
+  padding: 24px 16px 64px;
   background: var(--latar);
   color: var(--teks);
   font-family: 'Gantari', system-ui, sans-serif;
@@ -36,3 +40,9 @@ a {
   color: var(--aksen);
 }
 a:focus-visible { outline: 2px solid var(--aksen); outline-offset: 3px; }
+
+.merek { display: inline-flex; align-items: center; min-height: 48px; margin-bottom: 40px; color: var(--judul); font-weight: 700; font-size: 18px; text-decoration: none; }
+.merek:hover { text-decoration: underline; }
+.kontak { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--garis); }
+.kontak p { margin: 0 0 8px; }
+.kontak ul { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0; padding: 0; list-style: none; }

@@ -55,13 +55,13 @@ Peringatan deploy pertama: konten produksi tidak boleh memuat placeholder `[veri
 Header dikirim oleh server Node (bukan Apache), jadi tidak bergantung `mod_headers`. Tetap wajib dicek:
 
 ```bash
-curl -sI https://biadenrekacipta.com/ | grep -iE "content-security-policy|x-content-type-options|referrer-policy|x-frame-options|x-robots-tag"
+curl -sI https://biadenrekacipta.com/ | grep -iE "strict-transport-security|content-security-policy|x-content-type-options|referrer-policy|x-frame-options|x-robots-tag"
 curl -sI https://biadenrekacipta.com/_astro/<file-css> | grep -iE "content-security-policy|cache-control"
 curl -sI https://biadenrekacipta.com/tidak-ada/ | head -1
 curl -sI -X POST https://biadenrekacipta.com/api/kirim/ | head -5
 ```
 
-Yang harus tampil di produksi: CSP (`form-action 'self'`, tanpa domain pihak ketiga selain Umami), `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY`; `X-Robots-Tag` TIDAK ada. Aset di `/_astro/` dan `/fonts/` memakai `Cache-Control: public, max-age=31536000, immutable`. URL tidak dikenal mengembalikan 404 dengan header yang sama.
+Yang harus tampil di produksi: `Strict-Transport-Security: max-age=2592000` (apex dan www saja), CSP (`form-action 'self'`, tanpa domain pihak ketiga selain Umami), `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY`; `X-Robots-Tag` TIDAK ada. Aset di `/_astro/` dan `/fonts/` memakai `Cache-Control: public, max-age=31536000, immutable`. URL tidak dikenal mengembalikan 404 dengan header yang sama.
 
 Periksa juga di browser (DevTools → Console) bahwa tidak ada pelanggaran CSP pada halaman, form, dan Umami.
 
@@ -93,7 +93,9 @@ Tidak berlaku untuk hosting Node.js dan sudah dinonaktifkan (berkas tidak dihapu
 
 ## 8. Batasan
 
-- HSTS belum diaktifkan (sulit dibatalkan); pertimbangkan setelah HTTPS stabil beberapa minggu.
+- HSTS: `Strict-Transport-Security: max-age=2592000` (30 hari) dikirim server Node hanya untuk host `biadenrekacipta.com` dan `www.biadenrekacipta.com`. Tanpa `includeSubDomains` dan `preload`: subdomain jurnal mengatur HSTS sendiri dan tidak boleh ikut terkunci. Sulit dibatalkan: browser yang sudah menerimanya menolak HTTP selama masa max-age, jadi jangan mematikan HTTPS atau SSL apex dalam 30 hari sejak tayang. Naikkan ke satu tahun (`31536000`) di `scripts/security-headers.mjs` setelah 30 hari tanpa masalah.
+- `www.biadenrekacipta.com`: GET/HEAD dialihkan 301 ke apex (path dan query dipertahankan, tujuan konstanta `https://biadenrekacipta.com`). POST tidak dialihkan. Syarat: sertifikat SSL harus mencakup `www`; bila tidak, pengunjung `www` tetap kena galat sertifikat sebelum sampai ke server.
+- Halaman galat `/api/kirim/` memuat `/tema.js` dan `/galat.css` (mengikuti pilihan tampilan), nama penerbit, dan tautan email dan WhatsApp dari `src/content/site.json`.
 - Rate limit form disimpan di memori proses (lihat `buatLimiter` yang dipakai `src/pages/api/kirim.ts`); hilang saat restart dan tidak dibagi antarinstance. Cukup untuk satu proses. Dihitung sesudah validasi: 5 kiriman valid per IP dan 30 untuk semua pengunjung per 10 menit.
 - Body POST dibatasi 10 KiB di adapter (`bodySizeLimit`), termasuk chunked.
 - CDN dan preview per PR dari Cloudflare Pages tidak tersedia; preview digantikan staging manual.

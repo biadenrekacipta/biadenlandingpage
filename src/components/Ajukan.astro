@@ -52,26 +52,26 @@ const graph = jurnal.map((j) => ({
   .kepala p { max-width: 56ch; font-size: 1.125rem; }
   .panel { list-style: none; margin: 0; padding: 0; display: grid; }
   /* flex-grow ditetapkan di sini supaya tidak ikut beranimasi dari 0 saat jendela melewati 960px. */
-  .kartu-jurnal { flex: 1 1 0; position: relative; isolation: isolate; overflow: hidden; display: grid; align-content: start; padding: 0 var(--gutter) 40px; background: var(--j); color: #fff; }
+  .kartu-jurnal { flex: 1 1 0; position: relative; isolation: isolate; overflow: hidden; display: grid; align-content: start; padding: 0 var(--gutter) 40px; background: var(--j); color: var(--putih); }
   .p-beconex { --j: var(--j-beconex); }
   .p-bedsocart { --j: var(--j-bedsocart); }
   .p-bitechnos { --j: var(--j-bitechnos); }
   /* Lembar gelap kecil di sudut kanan bawah, di luar jalur teks; sisanya terpotong tepi panel. */
-  .bayang { position: absolute; overflow: visible; right: 0; bottom: 0; z-index: -1; width: 28%; height: 190px; fill: #000; opacity: 0.2; }
+  .bayang { position: absolute; overflow: visible; right: 0; bottom: 0; z-index: -1; width: 28%; height: 190px; fill: var(--bayang-lembar); opacity: 0.2; }
   /* Plat logo menggantung dari tepi atas panel seperti pita pembatas buku. */
-  .plat { justify-self: start; display: grid; place-items: center; width: 138px; height: 104px; background: #fff; border-radius: 0 0 6px 6px; }
+  .plat { justify-self: start; display: grid; place-items: center; width: 138px; height: 104px; background: var(--putih); border-radius: 0 0 6px 6px; }
   .plat :global(img) { display: block; width: 106px; height: 64px; object-fit: contain; }
   h3 { margin-top: 32px; font-size: clamp(2rem, 3vw, 2.75rem); font-weight: 750; line-height: 1; letter-spacing: -0.03em; }
   .sub { display: block; margin-top: 12px; max-width: 26ch; text-wrap: pretty; font-size: 1.25rem; font-weight: 550; line-height: 1.25; letter-spacing: -0.005em; }
   .cakupan { margin-top: 16px; max-width: 38ch; }
   .aksi { display: grid; justify-items: start; margin-top: 28px; }
   .aksi a { display: inline-flex; align-items: center; min-height: 44px; }
-  .aksi .ajukan { min-height: 52px; margin-bottom: 8px; padding: 0 24px; border-radius: 6px; background: #fff; color: var(--j); font-weight: 650; text-decoration: none; transition: box-shadow 180ms; }
+  .aksi .ajukan { min-height: 52px; margin-bottom: 8px; padding: 0 24px; border-radius: 6px; background: var(--putih); color: var(--j); font-weight: 650; text-decoration: none; transition: box-shadow 180ms; }
   .aksi a:not(.ajukan):hover { text-decoration-thickness: 2px; }
   .aksi .ajukan:hover { text-decoration: underline; text-decoration-thickness: 2px; }
-  .aksi a:focus-visible { outline-color: #fff; }
+  .aksi a:focus-visible { outline-color: var(--putih); }
   .ragu { padding-block: 28px 32px; font-size: 1.125rem; }
-  .ragu a { display: inline-block; padding-block: 10px; margin-block: -10px; color: var(--marun); font-weight: 650; }
+  .ragu a { display: inline-block; padding-block: 10px; margin-block: -10px; color: var(--aksen); font-weight: 650; }
   @media (min-width: 960px) {
     .kepala { grid-template-columns: 7fr 5fr; column-gap: 48px; align-items: end; padding-block: 96px 56px; }
     .panel { display: flex; min-height: 520px; }

@@ -61,3 +61,4 @@ Ulangi tiap bulan setelah rilis:
 - [ ] Header CSP produksi (`curl -I`) tidak diubah, dan konsol bersih di desktop dan ponsel.
 - [ ] Tiga lembar hero menaut ke halaman submissions jurnal yang benar; tautan template .docx menjawab 200.
 - [ ] Tanpa JS dan dengan reduced motion: kipas langsung terbuka, semua isi terbaca.
+- [ ] Mode gelap: pilih mode yang berlawanan dengan perangkat, muat ulang, dan pastikan tidak ada kilatan; pilihan bertahan di halaman privasi. Purge CDN bila `tema.js` berubah (namanya tidak ber-hash).

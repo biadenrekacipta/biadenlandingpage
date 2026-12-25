@@ -7,20 +7,25 @@
   font-display: swap;
   src: url('/fonts/gantari-latin.woff2') format('woff2');
 }
+:root { color-scheme: light; --latar: #ffffff; --teks: #2a1519; --judul: #4f0713; --aksen: #710c1d; }
+/* Ikut perangkat saja; halaman ini tidak memuat tema.js. */
+@media screen and (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; --latar: #1e0a10; --teks: #eadcdf; --judul: #fbeff1; --aksen: #f2a3af; }
+}
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   max-width: 40rem;
   margin: 0 auto;
   padding: 64px 16px;
-  background: #ffffff;
-  color: #2a1519;
+  background: var(--latar);
+  color: var(--teks);
   font-family: 'Gantari', system-ui, sans-serif;
   font-size: 18px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
-h1 { margin: 0 0 16px; font-weight: 700; color: #4f0713; font-size: clamp(28px, 6vw, 40px); line-height: 1.1; letter-spacing: -0.02em; }
+h1 { margin: 0 0 16px; font-weight: 700; color: var(--judul); font-size: clamp(28px, 6vw, 40px); line-height: 1.1; letter-spacing: -0.02em; }
 p { margin: 0 0 16px; }
 a {
   display: inline-flex;
@@ -28,6 +33,6 @@ a {
   min-height: 44px;
   font-weight: 600;
   font-size: 15px;
-  color: #710c1d;
+  color: var(--aksen);
 }
-a:focus-visible { outline: 2px solid #710c1d; outline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--aksen); outline-offset: 3px; }

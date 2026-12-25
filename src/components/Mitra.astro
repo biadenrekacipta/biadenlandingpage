@@ -18,7 +18,7 @@ const daftar = (await getCollection('mitra')).map((e) => e.data);
 )}
 <style>
   .mitra { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: center; }
-  .mitra li { display: flex; }
+  .mitra li { display: flex; padding: var(--plat-ruang); background: var(--plat); border-radius: 6px; }
   .mitra a { display: inline-flex; min-height: 44px; align-items: center; }
   .mitra :global(img) { width: 160px; height: 64px; object-fit: contain; }
 </style>

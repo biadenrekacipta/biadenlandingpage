@@ -38,14 +38,14 @@ const jurnal = katalogJurnal((await getCollection('jurnal')).map((e) => e.data))
 </footer>
 <style>
   .foot { color: var(--putih); }
-  .l-pucat { background: var(--marun-pucat); }
-  .isi { padding: 16px var(--tepi) 32px; background: var(--marun-tua); }
+  .l-pucat { background: var(--latar-2); }
+  .isi { padding: 16px var(--tepi) 32px; background: var(--bidang); }
   .atas { display: grid; gap: 40px; align-items: start; }
   .foot-logo { justify-self: start; display: inline-flex; min-height: 48px; align-items: center; text-decoration: none; }
   h2 { font-size: 1.0625rem; font-weight: 650; letter-spacing: 0; line-height: 1.4; color: var(--emas); }
   ul { list-style: none; margin: 0; padding: 0; }
   li a { display: inline-flex; align-items: center; min-height: 44px; }
-  .bawah { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 32px; margin-top: 48px; padding-top: 20px; border-top: 1px solid rgb(255 255 255 / 0.22); font-size: 0.9375rem; }
+  .bawah { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 32px; margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--garis-bidang); font-size: 0.9375rem; }
   .bawah a { display: inline-flex; align-items: center; min-height: 44px; }
   .foot a:hover { color: var(--emas); }
   .foot :focus-visible { outline-color: var(--emas); }

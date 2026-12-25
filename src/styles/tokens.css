@@ -17,18 +17,46 @@
 }
 
 :root {
+  /* Tetap di kedua mode: warna logo dan warna jurnal. Di komponen, --putih hanya untuk isi di atas
+     bidang marun atau warna jurnal, --emas hanya untuk garis lembar dan isi di atas bidang marun. */
   --putih: #ffffff;
-  --marun: #710c1d;
-  --marun-tua: #4f0713;
-  --marun-pucat: #faf1f2;
   --emas: #d8aa55;
-  --emas-tua: #b9822f;
-  --tinta: #2a1519;
-  --tinta-2: #6a4f54; /* teks pendukung, 7,2:1 di atas putih */
-  --garis: #e6d8da;
+  --teks-emas: #4f0713; /* angka di atas emas */
+  --bayang-lembar: #000000;
+  --garis-bidang: rgb(255 255 255 / 0.22);
   --j-beconex: #910b25;
   --j-bedsocart: #660277;
   --j-bitechnos: #062e5d;
+
+  /* Warna menurut peran, mode terang. Tiap token di sini punya pasangan di kedua blok gelap di bawah. */
+  color-scheme: light;
+  --latar: #ffffff;
+  --latar-2: #faf1f2; /* bidang tenang: Tanya CS */
+  --garis: #e6d8da;
+  --judul: #4f0713;
+  --teks: #2a1519;
+  --teks-2: #6a4f54; /* 7,2:1 di atas putih */
+  --aksen: #710c1d; /* tautan, tanda daftar, penanda buka/tutup */
+  --aksen-hover: #4f0713;
+  --fokus: #710c1d;
+  --tombol: #710c1d;
+  --tombol-teks: #ffffff;
+  --tombol-hover: #4f0713;
+  --tombol-tekan: #2f040b;
+  --garisan: #710c1d; /* tombol garis: garis dan teksnya */
+  --garisan-hover: #4f0713;
+  --garisan-isi-hover: #faf1f2;
+  --garisan-isi-tekan: #f1dde0;
+  --isian: #ffffff;
+  --isian-garis: #9c7f84; /* 3,5:1 di atas putih */
+  --bidang: #4f0713; /* Tentang dan footer */
+  --bentuk: #710c1d; /* bilah marun, titik alur, lambang besar, teks terpilih */
+  --logo: #710c1d;
+  --logo-emas: #b9822f;
+  --plat: transparent; /* alas logo mitra */
+  --plat-ruang: 0px;
+  --matahari: block;
+  --bulan: none;
 
   --huruf: 'Gantari', 'Gantari Sementara', system-ui, sans-serif;
   --lepas: cubic-bezier(0.16, 1, 0.3, 1);
@@ -47,25 +75,93 @@
   :root { --header-h: 64px; }
 }
 
+/* Mode gelap: marun sangat tua, bukan hitam netral. CSS belum bisa berbagi satu blok antara pilihan pengunjung
+   dan setelan perangkat, jadi isinya ditulis dua kali; tests/dist.test.mjs gagal bila keduanya berbeda.
+   `screen`: hasil cetak selalu terang. */
+@media screen {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --latar: #1e0a10;
+    --latar-2: #2c131b;
+    --garis: #573540;
+    --judul: #fbeff1;
+    --teks: #eadcdf;
+    --teks-2: #bfa9ae;
+    --aksen: #f2a3af;
+    --aksen-hover: #fbd0d7;
+    --fokus: #d8aa55;
+    --tombol: #d8aa55;
+    --tombol-teks: #2a1519;
+    --tombol-hover: #e6bf75;
+    --tombol-tekan: #c4953f;
+    --garisan: #eadcdf;
+    --garisan-hover: #fbeff1;
+    --garisan-isi-hover: #3a1c26;
+    --garisan-isi-tekan: #472531;
+    --isian: #1e0a10;
+    --isian-garis: #a0838a;
+    --bidang: #521324;
+    --bentuk: #a92a42;
+    --logo: #ffffff;
+    --logo-emas: #d8aa55;
+    --plat: #ffffff;
+    --plat-ruang: 8px 12px;
+    --matahari: none;
+    --bulan: block;
+  }
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --latar: #1e0a10;
+    --latar-2: #2c131b;
+    --garis: #573540;
+    --judul: #fbeff1;
+    --teks: #eadcdf;
+    --teks-2: #bfa9ae;
+    --aksen: #f2a3af;
+    --aksen-hover: #fbd0d7;
+    --fokus: #d8aa55;
+    --tombol: #d8aa55;
+    --tombol-teks: #2a1519;
+    --tombol-hover: #e6bf75;
+    --tombol-tekan: #c4953f;
+    --garisan: #eadcdf;
+    --garisan-hover: #fbeff1;
+    --garisan-isi-hover: #3a1c26;
+    --garisan-isi-tekan: #472531;
+    --isian: #1e0a10;
+    --isian-garis: #a0838a;
+    --bidang: #521324;
+    --bentuk: #a92a42;
+    --logo: #ffffff;
+    --logo-emas: #d8aa55;
+    --plat: #ffffff;
+    --plat-ruang: 8px 12px;
+    --matahari: none;
+    --bulan: block;
+  }
+}
+
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; color-scheme: light; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body {
   margin: 0;
-  background: var(--putih);
-  color: var(--tinta);
+  background: var(--latar);
+  color: var(--teks);
   font-family: var(--huruf);
   font-size: 1.0625rem;
   line-height: 1.6;
 }
 h1, h2, h3 { margin: 0; font-weight: 700; text-wrap: balance; }
-h1 { font-size: clamp(2.75rem, 6vw, 5.5rem); line-height: 0.98; letter-spacing: -0.025em; color: var(--marun-tua); }
-h2 { font-size: clamp(2rem, 3.6vw, 3.25rem); line-height: 1.05; letter-spacing: -0.025em; color: var(--marun-tua); }
+h1 { font-size: clamp(2.75rem, 6vw, 5.5rem); line-height: 0.98; letter-spacing: -0.025em; color: var(--judul); }
+h2 { font-size: clamp(2rem, 3.6vw, 3.25rem); line-height: 1.05; letter-spacing: -0.025em; color: var(--judul); }
 h3 { font-size: 1.375rem; font-weight: 650; line-height: 1.2; letter-spacing: -0.01em; }
 p { margin: 0; text-wrap: pretty; }
 a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 img { max-width: 100%; height: auto; }
-::selection { background: var(--marun); color: var(--putih); }
-:focus-visible { outline: 3px solid var(--marun); outline-offset: 3px; }
+::selection { background: var(--bentuk); color: var(--putih); }
+:focus-visible { outline: 3px solid var(--fokus); outline-offset: 3px; }
 
 .tombol {
   display: inline-flex;
@@ -73,20 +169,20 @@ img { max-width: 100%; height: auto; }
   justify-content: center;
   min-height: 52px;
   padding: 0 24px;
-  border: 1.5px solid var(--marun);
+  border: 1.5px solid var(--tombol);
   border-radius: 6px;
-  background: var(--marun);
-  color: var(--putih);
+  background: var(--tombol);
+  color: var(--tombol-teks);
   font-weight: 650;
   line-height: 1.2;
   text-decoration: none;
   transition: background-color 180ms, border-color 180ms, color 180ms;
 }
-.tombol:hover { background: var(--marun-tua); border-color: var(--marun-tua); }
-.tombol:active { background: #2f040b; border-color: #2f040b; }
-.tombol-garis { background: transparent; color: var(--marun); }
-.tombol-garis:hover { background: var(--marun-pucat); border-color: var(--marun); color: var(--marun-tua); }
-.tombol-garis:active { background: #f1dde0; }
+.tombol:hover { background: var(--tombol-hover); border-color: var(--tombol-hover); }
+.tombol:active { background: var(--tombol-tekan); border-color: var(--tombol-tekan); }
+.tombol-garis { background: transparent; border-color: var(--garisan); color: var(--garisan); }
+.tombol-garis:hover { background: var(--garisan-isi-hover); border-color: var(--garisan); color: var(--garisan-hover); }
+.tombol-garis:active { background: var(--garisan-isi-tekan); }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip {
@@ -94,7 +190,7 @@ img { max-width: 100%; height: auto; }
   left: var(--space-2);
   top: -100px;
   z-index: 100;
-  background: var(--marun-tua);
+  background: var(--bidang);
   color: var(--putih);
   padding: 12px 16px;
 }

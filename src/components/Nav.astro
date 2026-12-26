@@ -41,13 +41,10 @@ const utama = sections.filter((s) => s.id !== 'tanya');
   .nav-desktop { display: none; }
   .nav-link { display: inline-flex; align-items: center; min-height: 48px; padding: 0 clamp(8px, 1.1vw, 16px); font-weight: 550; text-decoration: none; }
   .nav-link:hover { color: var(--aksen); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.4em; }
-  /* Di beranda sempit tombol tema pindah ke panel Menu. */
-  .tema-ikon { display: none; margin-inline: -12px; }
+  /* Sakelar tema selalu di header. Kecuali di beranda selebar ponsel: tidak muat, jadi pindah ke panel Menu. */
+  .tema-ikon { display: none; }
   .tema-ikon.selalu { display: flex; }
   .nav-cta { display: none; min-height: 48px; white-space: nowrap; }
-  @media (min-width: 420px) {
-    .nav-cta.selalu { display: inline-flex; }
-  }
   summary { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 4px; font-weight: 600; cursor: pointer; list-style: none; }
   summary::-webkit-details-marker { display: none; }
   .nav-garis { width: 20px; height: 10px; border-block: 2px solid var(--aksen); transition: height 180ms var(--lepas); }
@@ -56,11 +53,18 @@ const utama = sections.filter((s) => s.id !== 'tanya');
   .nav-panel a { display: flex; align-items: center; min-height: 52px; font-size: 1.25rem; font-weight: 600; text-decoration: none; }
   .nav-tema { display: none; margin-top: var(--space-1); padding-top: var(--space-1); border-top: 1px solid var(--garis); }
   :global(.js) .nav-tema { display: block; }
+  @media (min-width: 420px) {
+    .tema-ikon { display: flex; }
+    :global(.js) .nav-tema { display: none; }
+  }
+  @media (min-width: 500px) {
+    .nav-cta.selalu { display: inline-flex; }
+  }
   @media (min-width: 640px) {
     .nav-cta { display: inline-flex; }
   }
   @media (min-width: 960px) {
-    .nav-desktop, .tema-ikon { display: flex; }
+    .nav-desktop { display: flex; }
     .nav-mobile { display: none; }
   }
 </style>

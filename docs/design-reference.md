@@ -44,6 +44,7 @@ Marun sangat tua, bukan hitam netral, supaya tetap terbaca sebagai logo penerbit
 - Lembar foto hero dan panel jurnal sama di kedua mode. Logo header memakai versi putih dan emas di mode gelap.
 - Emas di mode gelap: tombol utama, fokus, dan garis lembar. Tidak dipakai untuk menghias.
 - Logo mitra mendapat plat putih di mode gelap.
+- Pengganti mode berbentuk sakelar (keputusan 2026-12-26) dan selalu tampak di header, tanpa membuka Menu. Kecuali di beranda di bawah 420px: tidak muat di sebelah logo, jadi menjadi baris terakhir di panel Menu.
 - Blok gelap ditulis dua kali di `tokens.css`; tes gagal bila keduanya berbeda.
 
 ### Huruf

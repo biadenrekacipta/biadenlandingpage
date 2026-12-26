@@ -936,7 +936,7 @@ test('mode gelap: tema.js dimuat biasa di <head> sebelum CSS, theme-color cocok 
   }
 });
 
-test('mode gelap: dua tombol di beranda (ikon dan baris menu), satu di halaman lain, bernama tetap "Mode gelap"', () => {
+test('mode gelap: dua sakelar di beranda (header dan baris menu ponsel), satu di halaman lain, bernama tetap "Mode gelap"', () => {
   for (const [p, html] of htmlFiles()) {
     const tombol = [...html.matchAll(/<button\b[^>]*\bdata-tema\b[^>]*>[\s\S]*?<\/button>/g)].map((m) => m[0]);
     assert.equal(tombol.length, p.endsWith(join('client', 'index.html')) ? 2 : 1, p);
@@ -944,6 +944,7 @@ test('mode gelap: dua tombol di beranda (ikon dan baris menu), satu di halaman l
       assert.match(t, /type="button"/);
       assert.match(t, /role="switch"/);
       assert.match(t, /aria-checked="false"/);
+      assert.match(t, /class="kenop"/);
       assert.equal(t.replace(/<[^>]+>/g, '').trim(), 'Mode gelap');
     }
   }
